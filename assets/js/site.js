@@ -1,0 +1,200 @@
+/* ============================================================
+   SITE-WIDE BEHAVIOUR — nav, footer, grid rendering, pagination,
+   full-screen lightbox, and the colour-palette switcher.
+   ============================================================ */
+
+/* --- Shared navigation & footer --------------------------------- */
+var NAV = [
+  {label:"Gallery",     href:"gallery.html",           page:"gallery"},
+  {label:"Home",        href:"index.html",             page:"home"},
+  {label:"Prints",      href:"prints.html",            page:"prints"},
+  {label:"About",       href:"about.html",             page:"about"},
+  {label:"Contact",     href:"contact.html",           page:"contact"}
+];
+
+function currentPage(){ return document.body.getAttribute("data-page") || ""; }
+
+function buildNav(){
+  var links = NAV.map(function(n){
+    var cur = (n.page === currentPage()) ? ' aria-current="page"' : "";
+    return '<li><a href="'+n.href+'"'+cur+'>'+n.label+'</a></li>';
+  }).join("");
+  document.getElementById("site-nav").innerHTML =
+    '<div class="nav-inner">'
+    + '<a class="brand" href="index.html">Martin Elliott<small>Bird &amp; Wildlife Artist</small></a>'
+    + '<nav><ul>'+links+'</ul></nav>'
+    + '</div>';
+}
+
+/* --- Set which list the lightbox navigates within --------------- */
+function setGalleryData(list){ lbList = list.slice(); }
+
+/* --- Artwork grid rendering ------------------------------------- */
+function thumbContent(o, i){
+  if(o.s){
+    return '<img src="'+o.s+'" alt="'+o.t+'" loading="lazy" '
+      + 'onerror="this.outerHTML=artSVG('+i+')">';
+  }
+  return artSVG(i);
+}
+function buildItem(o, i, tight){
+  var el = document.createElement("button");
+  el.className = "item" + (tight ? " tight" : "");
+  el.setAttribute("aria-label","View "+o.t);
+  el.innerHTML = '<div class="thumb">'+thumbContent(o,i)+'</div>'
+    + '<div class="cap"><div class="t">'+o.t+'</div>'
+    + '<div class="m">'+o.m+(o.dim ? ' &middot; '+o.dim : '')+'</div></div>';
+  el.addEventListener("click", function(){ openWork(o); });
+  return el;
+}
+function fillGrid(containerId, data, tight){
+  var wrap = document.getElementById(containerId);
+  if(!wrap) return;
+  setGalleryData(data);
+  data.forEach(function(o,i){ wrap.appendChild(buildItem(o,i,tight)); });
+}
+
+/* --- Pagination for lists larger than one viewport -------------- */
+function initPager(gridId, data){
+  var grid = document.getElementById(gridId);
+  if(!grid) return;
+  var page = 0;
+  var per = 1;
+
+  // Pure geometry: how many tiles fit in the available grid area.
+  function estimatePer(){
+    var availW = grid.clientWidth;
+    var availH = grid.clientHeight;
+    if(availW <= 0 || availH <= 0) return 1;
+    var GAP = 25;      // row gap (1.2rem ~19px) + safety
+    var colW = 190;    // min tile width
+    var cols = Math.max(1, Math.floor((availW + GAP) / (colW + GAP)));
+    // 3:2 thumb + caption (~40px)
+    var tileW = availW / cols;
+    var tileH = tileW * (2/3) + 40;
+    var rows = Math.max(1, Math.floor(availH / (tileH + GAP)));
+    return cols * rows;
+  }
+  // After first render, correct against real measured row height.
+  function correctPer(cols){
+    var item = grid.querySelector(".item");
+    if(!item || item.offsetHeight <= 0) return false;
+    var GAP = 25;
+    var rows = Math.max(1, Math.floor(grid.clientHeight / (item.offsetHeight + GAP)));
+    var p = cols * rows;
+    if(p !== per && p > 0){ per = p; return true; }
+    return false;
+  }
+  function totalPages(){ return Math.max(1, Math.ceil(data.length / per)); }
+
+  function render(){
+    var start = page * per;
+    var slice = data.slice(start, start + per);
+    grid.innerHTML = "";
+    slice.forEach(function(o,i){ grid.appendChild(buildItem(o, start+i)); });
+    var p = document.getElementById("pager");
+    if(!p) return;
+    var tp = totalPages();
+    p.innerHTML =
+      '<button class="arrow" id="pgPrev"'+(page<=0?' disabled':'')+' aria-label="Previous page">&lsaquo;</button>'
+      + '<span class="count">Page <b>'+(page+1)+'</b> of '+tp+' &middot; '+data.length+' works</span>'
+      + '<button class="arrow" id="pgNext"'+(page>=tp-1?' disabled':'')+' aria-label="Next page">&rsaquo;</button>';
+    var prev = document.getElementById("pgPrev");
+    var next = document.getElementById("pgNext");
+    if(prev) prev.addEventListener("click", function(){ if(page>0){page--;render();} });
+    if(next) next.addEventListener("click", function(){ if(page<tp-1){page++;render();} });
+  }
+  function getCols(){
+    var g = getComputedStyle(grid).gridTemplateColumns;
+    return g.split(" ").filter(function(s){return s.trim();}).length;
+  }
+
+  per = estimatePer();
+  render();
+  if(correctPer(getCols())){
+    page = Math.min(page, totalPages()-1);
+    render();
+  }
+
+  var lastW = window.innerWidth, lastH = window.innerHeight;
+  window.addEventListener("resize", function(){
+    if(Math.abs(window.innerWidth-lastW)>30 || Math.abs(window.innerHeight-lastH)>30){
+      lastW = window.innerWidth; lastH = window.innerHeight;
+      per = estimatePer();
+      page = Math.min(page, totalPages()-1);
+      render();
+      if(correctPer(getCols())){ page = Math.min(page, totalPages()-1); render(); }
+    }
+  });
+}
+
+/* --- Full-screen lightbox with prev/next ------------------------- */
+var lbList = [], lbIndex = 0;
+
+function openWork(o){
+  var idx = lbList.indexOf(o);
+  lbIndex = idx >= 0 ? idx : 0;
+  renderLightbox();
+  document.body.style.overflow = "hidden";
+  document.getElementById("lightbox").classList.add("open");
+}
+function galleryNav(d){
+  var n = lbList.length;
+  if(n <= 0) return;
+  lbIndex = (lbIndex + d + n) % n;
+  renderLightbox();
+}
+function renderLightbox(){
+  var o = lbList[lbIndex];
+  var art = document.getElementById("lb-art");
+  art.innerHTML = (o.s)
+    ? '<img src="'+o.s+'" alt="'+o.t+'">'
+    : artSVG(lbIndex);
+  document.getElementById("lb-title").textContent = o.t;
+  var sub = [];
+  if(o.m) sub.push(o.m);
+  if(o.dim) sub.push(o.dim);
+  if(o.price) sub.push(o.price);
+  document.getElementById("lb-sub").textContent = sub.join(" &middot; ") || "";
+  var total = lbList.length;
+  document.getElementById("lb-counter").textContent =
+    (total > 1) ? ((lbIndex+1) + " of " + total) : "";
+  var prev = document.getElementById("lb-prev");
+  var next = document.getElementById("lb-next");
+  if(prev) prev.style.display = (total > 1) ? "" : "none";
+  if(next) next.style.display = (total > 1) ? "" : "none";
+}
+function closeLightbox(){
+  document.getElementById("lightbox").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+/* --- Palette switcher ------------------------------------------- */
+function initPalette(){
+  var sw = document.querySelectorAll(".swatch");
+  if(!sw.length) return;
+  sw.forEach(function(s){
+    s.addEventListener("click", function(){
+      document.body.setAttribute("data-palette", s.getAttribute("data-p"));
+      sw.forEach(function(x){ x.setAttribute("aria-pressed", x===s); });
+    });
+  });
+}
+
+/* --- Footer year ------------------------------------------------ */
+document.addEventListener("DOMContentLoaded", function(){
+  buildNav();
+  initPalette();
+  var yr = document.getElementById("yr");
+  if(yr) yr.textContent = new Date().getFullYear();
+  var lb = document.getElementById("lightbox");
+  if(lb){
+    lb.addEventListener("click", function(e){ if(e.target === lb) closeLightbox(); });
+    document.addEventListener("keydown", function(e){
+      if(!lb.classList.contains("open")) return;
+      if(e.key === "Escape") closeLightbox();
+      if(e.key === "ArrowLeft") galleryNav(-1);
+      if(e.key === "ArrowRight") galleryNav(1);
+    });
+  }
+});
