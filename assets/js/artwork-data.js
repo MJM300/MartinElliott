@@ -4,32 +4,13 @@
    H:\web gallery\ folder. Titles equal the source filenames for
    now; replace with real titles / Medium / Dimensions / Price
    once the spreadsheet is provided. The Gallery page renders
-   every item in this list. originals + printItems are placeholders.
+   every item in this list. printItems + sketchbookWorks remain
+   placeholders until real files are supplied.
    ============================================================ */
 var PATH = {
-  artwork: "assets/artwork/",
   prints:  "assets/prints/",
   gallery: "assets/gallery/"
 };
-
-var originals = [
-  {t:"Untitled Bird Study I",      m:"Oil on canvas",   dim:"60 × 50 cm",    price:"£1,800",
-   s:PATH.artwork+"orig1.jpg", tag:"Landscape & Birds"},
-  {t:"Untitled Bird Study II",     m:"Oil on panel",    dim:"40 × 30 cm",    price:"£1,200",
-   s:PATH.artwork+"orig2.jpg", tag:"Birds"},
-  {t:"Untitled Bird Study III",    m:"Acrylic on canvas", dim:"90 × 70 cm",  price:"£2,400",
-   s:PATH.artwork+"orig3.jpg", tag:"Coastal"},
-  {t:"Untitled Bird Study IV",     m:"Oil on canvas",   dim:"50 × 50 cm",    price:"£1,500",
-   s:PATH.artwork+"orig4.jpg", tag:"Birds"},
-  {t:"Untitled Bird Study V",      m:"Mixed media",     dim:"60 × 60 cm",    price:"£1,600",
-   s:PATH.artwork+"orig5.jpg", tag:"Wetland"},
-  {t:"Untitled Bird Study VI",     m:"Oil on canvas",   dim:"80 × 100 cm",   price:"£3,200",
-   s:PATH.artwork+"orig6.jpg", tag:"Landscape & Birds"},
-  {t:"Untitled Bird Study VII",    m:"Acrylic on panel",dim:"30 × 40 cm",    price:"£900",
-   s:PATH.artwork+"orig7.jpg", tag:"Garden"},
-  {t:"Untitled Bird Study VIII",   m:"Oil on canvas",   dim:"100 × 80 cm",   price:"£3,800",
-   s:PATH.artwork+"orig8.jpg", tag:"Flight"}
-];
 
 var printItems = [
   {t:"Print — Bird Study I",   m:"Giclée, edition of 50", dim:"30 × 24 cm",   price:"£95",
@@ -164,6 +145,24 @@ var galleryWorks = [
      s:PATH.gallery+"PA122268 (2).JPG"},
   {t:"modify", m:"Original work", dim:"", price:"",
      s:PATH.gallery+"modify.JPG"},
+];
+
+/* Sketchbook — placeholder gallery. Add `s:assets/gallery/<file>.jpg` to each
+   entry when the sketchbook images are provided; entries without `s` render as
+   placeholder tiles. Titles below are samples to be replaced. */
+var sketchbookWorks = [
+  {t:"Sketchbook I",   m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook II",  m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook III", m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook IV",  m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook V",   m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook VI",  m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook VII", m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook VIII",m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook IX",  m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook X",   m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook XI",  m:"Field sketch",      dim:"", price:""},
+  {t:"Sketchbook XII", m:"Field sketch",      dim:"", price:""}
 ];
 
 /* Placeholder "artwork" used only while an item has no real image file.

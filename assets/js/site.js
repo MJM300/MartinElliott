@@ -5,9 +5,10 @@
 
 /* --- Shared navigation & footer --------------------------------- */
 var NAV = [
-  {label:"Gallery",     href:"gallery.html",           page:"gallery"},
   {label:"Home",        href:"index.html",             page:"home"},
+  {label:"Gallery",     href:"gallery.html",           page:"gallery"},
   {label:"Prints",      href:"prints.html",            page:"prints"},
+  {label:"Sketchbook",  href:"sketchbook.html",        page:"sketchbook"},
   {label:"About",       href:"about.html",             page:"about"},
   {label:"Contact",     href:"contact.html",           page:"contact"}
 ];
@@ -169,24 +170,9 @@ function closeLightbox(){
   document.body.style.overflow = "";
 }
 
-/* --- Palette switcher ------------------------------------------- */
-function initPalette(){
-  var sw = document.querySelectorAll(".swatch");
-  if(!sw.length) return;
-  sw.forEach(function(s){
-    s.addEventListener("click", function(){
-      document.body.setAttribute("data-palette", s.getAttribute("data-p"));
-      sw.forEach(function(x){ x.setAttribute("aria-pressed", x===s); });
-    });
-  });
-}
-
-/* --- Footer year ------------------------------------------------ */
+/* --- Footer / DOM boot ------------------------------------------ */
 document.addEventListener("DOMContentLoaded", function(){
   buildNav();
-  initPalette();
-  var yr = document.getElementById("yr");
-  if(yr) yr.textContent = new Date().getFullYear();
   var lb = document.getElementById("lightbox");
   if(lb){
     lb.addEventListener("click", function(e){ if(e.target === lb) closeLightbox(); });
