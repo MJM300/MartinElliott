@@ -252,22 +252,6 @@ button.submit:hover{filter:brightness(1.06)}
 .contact-details p{font-size:.93rem;margin-bottom:.35rem}
 .contact-details .lbl{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;margin-top:1.1rem}
 
-/* ============ PALETTE SWITCH ============ */
-.palette-bar{
-  position:fixed;right:0;top:40%;z-index:60;transform:translateY(-50%);
-  background:var(--surface);border:1px solid var(--line);border-right:none;border-radius:6px 0 0 6px;
-  padding:.5rem;display:flex;flex-direction:column;gap:.45rem;
-  box-shadow:-6px 0 18px rgba(0,0,0,.08);
-}
-.palette-bar .plabel{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);text-align:center}
-.swatch{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);cursor:pointer;display:block;padding:0;position:relative}
-.swatch:hover{transform:scale(1.12)}
-.swatch[aria-pressed="true"]::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:#111;font-weight:700}
-.sw-1{background:#F4F1EC}
-.sw-2{background:#191713}
-.sw-3{background:#EFF1F2}
-.sw-4{background:#F7F5F0}
-
 /* ============ FOOTER (slim, flex item) ============ */
 footer{
   flex:0 0 auto;border-top:1px solid var(--line);
@@ -276,11 +260,16 @@ footer{
 footer .fbrand{font-family:var(--serif);font-size:1rem;color:var(--ink)}
 
 /* ============ RESPONSIVE ============ */
+/* Cap the gallery/work grid at 4 columns across on small screens
+   (auto-fill would otherwise show 5). Below that, drop to fewer. */
+@media(max-width:1024px){
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+}
 @media(max-width:760px){
   .nav-inner{flex-wrap:wrap;padding:.5rem 1rem}
   .site-nav ul{width:100%;overflow-x:auto;gap:1.1rem;padding-bottom:.2rem}
   .site-nav ul li{white-space:nowrap}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:.8rem}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
   .category-grid{grid-template-columns:repeat(2,1fr)}
   .about-grid{grid-template-columns:1fr}
   .contact-grid{grid-template-columns:1fr}
