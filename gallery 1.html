@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gallery — Tile Background Mockup (Martin Elliott)</title>
+<meta name="description" content="A curated selection of bird and wildlife artwork by Martin Elliott — mockup with image tiles matching the page background.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+/* Mockup: tile background = same as the main window background (charcoal #191713). */
+.thumb{background:var(--bg)}
+.grid{gap:1.2rem 1.6rem}
+</style>
+</head>
+<body data-palette="2" data-page="gallery">
+
+<header class="site-nav" id="site-nav"></header>
+
+<main>
+  <div class="page-head">
+    <div class="eyebrow">Selected works</div>
+    <h1>Gallery</h1>
+    <p>A curated look across the full collection. Click any piece to view it larger.</p>
+  </div>
+  <section class="work">
+    <div class="section-inner">
+      <div class="grid" id="grid"></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fbrand">Martin Elliott</div>
+  <div>All images © Martin Elliott</div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Artwork viewer">
+  <button class="lb-close" onclick="closeLightbox()" aria-label="Close">×</button>
+  <div class="lb-stage">
+    <button class="lb-nav lb-prev" id="lb-prev" onclick="galleryNav(-1)" aria-label="Previous work">‹</button>
+    <div class="lb-art" id="lb-art"></div>
+    <button class="lb-nav lb-next" id="lb-next" onclick="galleryNav(1)" aria-label="Next work">›</button>
+  </div>
+  <div class="lb-bar">
+    <div>
+      <div class="lb-title" id="lb-title"></div>
+      <div class="lb-sub" id="lb-sub"></div>
+    </div>
+    <div class="lb-counter" id="lb-counter"></div>
+  </div>
+</div>
+
+
+<script src="assets/js/artwork-data.js"></script>
+<script src="assets/js/site.js"></script>
+<script>setGalleryData(galleryWorks); initPager("grid", galleryWorks);</script>
+</body>
+</html>
