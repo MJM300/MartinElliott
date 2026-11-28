@@ -128,11 +128,12 @@ section.work{flex:1 1 auto;min-height:0;padding:.2rem 1.5rem .4rem;display:flex}
   border:1px solid var(--line);border-radius:3px;
   display:flex;align-items:center;justify-content:center;
   overflow:hidden;position:relative;
-  transition:transform .3s ease, box-shadow .3s ease;
 }
-.item:hover .thumb{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.14)}
+/* hover: frame outline stays locked; only the artwork inside enlarges
+   (the box is overflow:hidden, so the border never moves) */
+.item:hover .thumb{box-shadow:0 12px 28px rgba(0,0,0,.16)}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .4s ease}
-.item:hover .thumb img{transform:scale(1.02)}
+.item:hover .thumb img{transform:scale(1.03)}
 .thumb svg{width:44%;height:auto;opacity:.85}
 .item .cap{flex:0 0 auto;padding-top:.45rem}
 .item .t{font-family:var(--serif);font-size:.95rem;line-height:1.25}
@@ -260,9 +261,10 @@ footer{
 footer .fbrand{font-family:var(--serif);font-size:1rem;color:var(--ink)}
 
 /* ============ RESPONSIVE ============ */
-/* Cap the gallery/work grid at 4 columns across on small screens
-   (auto-fill would otherwise show 5). Below that, drop to fewer. */
-@media(max-width:1024px){
+/* Cap the gallery/work grid at 4 columns across on laptop & small screens
+   (auto-fill would otherwise show 5-6 on a ~1366-1440px laptop). Wider
+   desktop monitors can show more. Below 760px, drop to 3. */
+@media(max-width:1600px){
   .grid{grid-template-columns:repeat(4,minmax(0,1fr));}
 }
 @media(max-width:760px){
