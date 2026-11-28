@@ -61,27 +61,29 @@ function initPager(gridId, data){
   if(!grid) return;
   var page = 0;
   var per = 1;
+  // Two-row cap only applies up to 1920x1200; larger reports reset to unlimited.
+  function capRows(){ return (window.innerWidth<=1920 && window.innerHeight<=1200) ? 2 : 1000; }
 
   // Pure geometry: how many tiles fit in the available grid area.
   function estimatePer(){
     var availW = grid.clientWidth;
     var availH = grid.clientHeight;
     if(availW <= 0 || availH <= 0) return 1;
-    var GAP = 25;      // row gap (1.2rem ~19px) + safety
-    var colW = 190;    // min tile width
-    var cols = Math.max(1, Math.floor((availW + GAP) / (colW + GAP)));
-    // 3:2 thumb + caption (~40px)
-    var tileW = availW / cols;
-    var tileH = tileW * (2/3) + 40;
+    var cols = getCols();
+    var GAP = 25;
+    var colW = availW / cols;
+    var tileH = colW * (2/3) + 40;
     var rows = Math.max(1, Math.floor(availH / (tileH + GAP)));
+    rows = Math.min(rows, capRows());
     return cols * rows;
   }
-  // After first render, correct against real measured row height.
+  // After first render, correct against real measured row height (still row-capped).
   function correctPer(cols){
     var item = grid.querySelector(".item");
     if(!item || item.offsetHeight <= 0) return false;
     var GAP = 25;
     var rows = Math.max(1, Math.floor(grid.clientHeight / (item.offsetHeight + GAP)));
+    rows = Math.min(rows, capRows());
     var p = cols * rows;
     if(p !== per && p > 0){ per = p; return true; }
     return false;
