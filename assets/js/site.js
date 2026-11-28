@@ -137,6 +137,14 @@ var lbList = [], lbIndex = 0;
 function openWork(o){
   var idx = lbList.indexOf(o);
   lbIndex = idx >= 0 ? idx : 0;
+  // Fit the lightbox between the top nav and the bottom footer so both stay visible.
+  var hdr = document.querySelector("header.site-nav");
+  var ft  = document.querySelector("footer");
+  var lb  = document.getElementById("lightbox");
+  var top = hdr ? hdr.offsetHeight : 0;
+  var bot = ft  ? ft.offsetHeight : 0;
+  lb.style.top    = top + "px";
+  lb.style.bottom = bot + "px";
   renderLightbox();
   document.body.style.overflow = "hidden";
   document.getElementById("lightbox").classList.add("open");

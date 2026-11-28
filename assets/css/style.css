@@ -158,9 +158,11 @@ section.work .section-inner{max-width:1080px}
 .pager .count{font-size:.85rem;color:var(--muted);letter-spacing:.12em}
 .pager .count b{color:var(--ink);font-weight:500}
 
-/* ============ LIGHTBOX — full-screen large viewer ============ */
+/* ============ LIGHTBOX — large viewer fitted between the top & bottom bars ============ */
 .lightbox{
-  position:fixed;inset:0;z-index:100;display:none;flex-direction:column;
+  position:fixed;left:0;right:0;z-index:100;display:none;flex-direction:column;
+  /* top/bottom are set by openWork() to sit between the nav and the footer */
+  top:0;bottom:0;
   background:rgba(8,7,6,.96);opacity:0;transition:opacity .22s ease;
 }
 .lightbox.open{display:flex;opacity:1}
