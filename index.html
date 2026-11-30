@@ -32,7 +32,7 @@ body{--bg:#191713;--ink:#F0EBE3;--muted:#D6CDC0;--accent:#C99B5B;
 <header class="site-nav" id="site-nav"></header>
 <main>
   <div class="home-a1">
-    <img class="bg" src="assets/gallery/059A3856.JPG" alt="">
+    <img class="bg" src="assets/gallery/059A3856.JPG" alt="" draggable="false" oncontextmenu="return false" onmousedown="return false">
     <div class="content">
       <div class="eyebrow">Contemporary Bird &amp; Wildlife Art</div>
       <h1>Martin Elliott</h1>
@@ -62,5 +62,13 @@ body{--bg:#191713;--ink:#F0EBE3;--muted:#D6CDC0;--accent:#C99B5B;
 </div>
 <script src="assets/js/artwork-data.js"></script>
 <script src="assets/js/site.js"></script>
+<script>
+// Copy-protection deterrent for artwork images (cosmetic only — static pages
+// still serve the image bytes to the browser, so nothing here truly blocks saving).
+document.querySelectorAll('img').forEach(function (img) {
+  img.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  img.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+});
+</script>
 </body>
 </html>
