@@ -18,34 +18,26 @@
   <div class="page-head">
     <div class="eyebrow">Enquiries &amp; commissions</div>
     <h1>Contact</h1>
-    <p>Please get in touch to enquire about a piece, commission new work, or discuss gallery representation.</p>
+    <p>Please get in touch about any originals, print sales or to discuss commission work.</p>
   </div>
   <div class="page-scroll">
     <div class="contact-wrap">
       <div class="contact-grid">
-      <form id="cform" onsubmit="event.preventDefault();alert('Thank you — your message has been received. We will be in touch shortly.')">
+      <form id="cform" method="POST" action="https://formspree.io/f/mdegrkwr">
         <div class="field">
           <label for="name">Name</label>
-          <input id="name" type="text" placeholder="Your name">
+          <input id="name" name="name" type="text" placeholder="Your name" required>
         </div>
         <div class="field">
           <label for="email">Email</label>
-          <input id="email" type="email" placeholder="you@example.com">
+          <input id="email" name="email" type="email" placeholder="you@example.com" required>
         </div>
         <div class="field">
           <label for="msg">Message</label>
-          <textarea id="msg" placeholder="Which piece are you interested in, or what would you like to commission?"></textarea>
+          <textarea id="msg" name="message" placeholder="Which piece are you interested in, or what would you like to commission?" required></textarea>
         </div>
         <button class="submit" type="submit">Send Enquiry</button>
       </form>
-      <div class="contact-details">
-        <p class="lbl">Studio / Gallery</p>
-        <p>Please get in touch about exhibitions, studio visits and private commissions.</p>
-        <p class="lbl">Email</p>
-        <p>artist@martinelliott.co.uk</p>
-        <p class="lbl">Follow</p>
-        <p>Instagram · Facebook · Artsy</p>
-      </div>
     </div>
     </div>
   </div>
@@ -58,5 +50,32 @@
 
 
 <script src="assets/js/site.js"></script>
+<script>
+  // Submit the contact form to Formspree via AJAX and show a success message.
+  document.getElementById('cform').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var f = e.target;
+    var btn = f.querySelector('.submit');
+    var original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    try {
+      var res = await fetch(f.action, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(f)
+      });
+      if (res.ok) {
+        f.innerHTML = '<div class="success-msg">Thank you for your interest. I\'ll be in touch.</div>';
+      } else {
+        throw new Error('HTTP ' + res.status);
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = original;
+      alert('Sorry, we couldn\u2019t send your message. Please try again or email artist@martinelliott.co.uk.');
+    }
+  });
+</script>
 </body>
 </html>
