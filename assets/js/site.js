@@ -6,7 +6,7 @@
 /* --- Shared navigation & footer --------------------------------- */
 var NAV = [
   {label:"Home",        href:"index.html",             page:"home"},
-  {label:"Gallery",     href:"gallery.html",           page:"gallery"},
+  {label:"Originals",     href:"gallery.html",           page:"gallery"},
   {label:"Prints",      href:"prints.html",            page:"prints"},
   {label:"Sketchbook",  href:"sketchbook.html",        page:"sketchbook"},
   {label:"About",       href:"about.html",             page:"about"},

@@ -76,9 +76,10 @@ header.site-nav{
 .nav-inner{
   max-width:1180px;margin:0 auto;padding:.55rem 1.5rem;
   display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  text-align:left;  /* never inherit centering (home page centers its body text) */
 }
-.brand{font-family:var(--serif);font-size:1.22rem;font-weight:500;letter-spacing:.02em;text-decoration:none;color:var(--ink);line-height:1.1}
-.brand small{display:block;font-family:var(--sans);font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-top:.04rem}
+.brand{font-family:var(--serif);font-size:1.22rem;font-weight:500;letter-spacing:.02em;text-decoration:none;color:var(--ink);line-height:1.1;text-align:left}
+.brand small{display:block;font-family:var(--sans);font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:500;margin-top:.04rem;text-align:left}
 .site-nav ul{display:flex;gap:1.35rem;list-style:none;align-items:center}
 .site-nav a:not(.brand){
   color:var(--ink);text-decoration:none;font-size:.88rem;
