@@ -36,6 +36,9 @@
           <label for="msg">Message</label>
           <textarea id="msg" name="message" placeholder="Which piece are you interested in, or what would you like to commission?" required></textarea>
         </div>
+        <input type="hidden" name="_subject" value="Enquiry from the website">
+        <input type="hidden" name="_replyto" value="">
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
         <button class="submit" type="submit">Send Enquiry</button>
       </form>
     </div>
@@ -57,6 +60,10 @@
     var f = e.target;
     var btn = f.querySelector('.submit');
     var original = btn.textContent;
+    // Populate Formspree's _replyto with the visitor's email so replies go to them.
+    var replyEl = f.querySelector('input[name="_replyto"]');
+    var emailEl = f.querySelector('input[name="email"]');
+    if (replyEl && emailEl) replyEl.value = emailEl.value;
     btn.disabled = true;
     btn.textContent = 'Sending…';
     try {
