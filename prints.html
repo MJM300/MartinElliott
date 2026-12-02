@@ -16,13 +16,14 @@
 
 <main>
   <div class="page-head">
-    <div class="eyebrow">Limited editions</div>
+    <div class="eyebrow">Original works &amp; limited editions</div>
     <h1>Prints</h1>
-    <p>Museum-quality giclée reproductions of selected works, individually signed and numbered by the artist.</p>
+    <p>Selected works available as prints on request.</p>
   </div>
   <section class="work">
     <div class="section-inner">
       <div class="grid" id="grid"></div>
+      <div class="pager" id="pager"></div>
     </div>
   </section>
 </main>
@@ -43,6 +44,7 @@
     <div>
       <div class="lb-title" id="lb-title"></div>
       <div class="lb-sub" id="lb-sub"></div>
+      <div class="lb-p" id="lb-p"></div>
     </div>
     <div class="lb-counter" id="lb-counter"></div>
   </div>
@@ -51,6 +53,6 @@
 
 <script src="assets/js/artwork-data.js"></script>
 <script src="assets/js/site.js"></script>
-<script>fillGrid("grid", printItems);</script>
+<script>setGalleryData(printItems); initPager("grid", printItems);</script>
 </body>
 </html>

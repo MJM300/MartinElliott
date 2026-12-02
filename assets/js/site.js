@@ -42,9 +42,12 @@ function buildItem(o, i, tight){
   var el = document.createElement("button");
   el.className = "item" + (tight ? " tight" : "");
   el.setAttribute("aria-label","View "+o.t);
+  var priceLine = o.price ? '<div class="pr">'+o.price+'</div>' : "";
+  var printLine = o.p ? '<div class="pr line">'+o.p+'</div>' : "";
   el.innerHTML = '<div class="thumb">'+thumbContent(o,i)+'</div>'
     + '<div class="cap"><div class="t">'+o.t+'</div>'
-    + '<div class="m">'+o.m+(o.dim ? ' &middot; '+o.dim : '')+'</div></div>';
+    + '<div class="m">'+o.m+(o.dim ? ' &middot; '+o.dim : '')+'</div>'
+    + priceLine + printLine + '</div>';
   el.addEventListener("click", function(){ openWork(o); });
   return el;
 }
@@ -61,8 +64,17 @@ function initPager(gridId, data){
   if(!grid) return;
   var page = 0;
   var per = 1;
-  // Two-row cap only applies up to 1920x1200; larger reports reset to unlimited.
-  function capRows(){ return (window.innerWidth<=1920 && window.innerHeight<=1200) ? 2 : 1000; }
+  // Row cap: 3 rows per page on any desktop/monitor (4 across x 3 = 12/page);
+  // small screens cap by what physically fits. Once the window gets very large
+  // we still keep 3 rows so the gallery doesn't balloon.
+  function capRows(){ return 3; }
+
+  // Measure the real CSS row gap so paging maths match the actual rendered grid.
+  function rowGap(){
+    var v = getComputedStyle(grid).rowGap;
+    var n = parseFloat(v);
+    return (isNaN(n) ? 10 : n);
+  }
 
   // Pure geometry: how many tiles fit in the available grid area.
   function estimatePer(){
@@ -70,23 +82,28 @@ function initPager(gridId, data){
     var availH = grid.clientHeight;
     if(availW <= 0 || availH <= 0) return 1;
     var cols = getCols();
-    var GAP = 25;
+    var GAP = rowGap();
     var colW = availW / cols;
     var tileH = colW * (2/3) + 40;
-    var rows = Math.max(1, Math.floor(availH / (tileH + GAP)));
+    var rows = fitRows(tileH, availH, GAP);
     rows = Math.min(rows, capRows());
-    return cols * rows;
+    return cols * Math.max(1, rows);
   }
   // After first render, correct against real measured row height (still row-capped).
   function correctPer(cols){
     var item = grid.querySelector(".item");
     if(!item || item.offsetHeight <= 0) return false;
-    var GAP = 25;
-    var rows = Math.max(1, Math.floor(grid.clientHeight / (item.offsetHeight + GAP)));
+    var GAP = rowGap();
+    var rows = fitRows(item.offsetHeight, grid.clientHeight, GAP);
     rows = Math.min(rows, capRows());
-    var p = cols * rows;
+    var p = cols * Math.max(1, rows);
     if(p !== per && p > 0){ per = p; return true; }
     return false;
+  }
+  // rows of `h` with `gap` spacing inside `availH`: the last row has no trailing gap,
+  // so use (h*rows + gap*(rows-1)) <= availH.
+  function fitRows(h, availH, gap){
+    return Math.max(1, Math.floor((availH + gap) / (h + gap)));
   }
   function totalPages(){ return Math.max(1, Math.ceil(data.length / per)); }
 
@@ -166,7 +183,9 @@ function renderLightbox(){
   if(o.m) sub.push(o.m);
   if(o.dim) sub.push(o.dim);
   if(o.price) sub.push(o.price);
-  document.getElementById("lb-sub").textContent = sub.join(" &middot; ") || "";
+  document.getElementById("lb-sub").textContent = sub.join(" · ") || "";
+  // Print availability line shown under the main caption (e.g. "A4 ×100 · A3 ×20").
+  document.getElementById("lb-p").textContent = o.p || "";
   var total = lbList.length;
   document.getElementById("lb-counter").textContent =
     (total > 1) ? ((lbIndex+1) + " of " + total) : "";
