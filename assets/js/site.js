@@ -183,18 +183,16 @@ function renderLightbox(){
   if(o.dim) sub.push(o.dim);
   if(o.price) sub.push(o.price);
   document.getElementById("lb-sub").textContent = sub.join(" · ") || "";
-  // Print availability line: e.g. "A4 prints £30 (100 available) · A3 prints £80 (20 available)".
-  function fmtPrice(v){ return v.indexOf("£") === 0 ? v : "£"+v; }
-  var p = [];
-  if(o.a4n && o.a4p){
-    var a4 = "A4 prints " + fmtPrice(o.a4p) + " (" + o.a4n + " available)" + (o.a4l === "Y" ? " · limited" : "");
-    p.push(a4);
-  }
-  if(o.a3n && o.a3p){
-    var a3 = "A3 prints " + fmtPrice(o.a3p) + " (" + o.a3n + " available)" + (o.a3l === "Y" ? " · limited" : "");
-    p.push(a3);
-  }
-  document.getElementById("lb-p").textContent = p.join(" · ") || "";
+  // Print availability line: e.g. "A4 prints £45 (limited edition of 100) · A3 prints £80 (limited edition of 20)".
+    function fmtPrice(v){ return v.indexOf("£") === 0 ? v : "£"+v; }
+    var p = [];
+    if(o.a4n && o.a4p){
+      p.push("A4 prints " + fmtPrice(o.a4p) + " (limited edition of " + o.a4n + ")");
+    }
+    if(o.a3n && o.a3p){
+          p.push("A3 prints " + fmtPrice(o.a3p) + " (limited edition of " + o.a3n + ")");
+        }
+        document.getElementById("lb-p").textContent = p.join(" · ") || "";
   var total = lbList.length;
   document.getElementById("lb-counter").textContent =
     (total > 1) ? ((lbIndex+1) + " of " + total) : "";
