@@ -40,11 +40,14 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          # Upload the whole site as the "github-pages" artifact that
-          # deploy-pages expects. upload-artifact@v4 is the version the
-          # deploy step can reliably read (upload-pages-artifact@v3 races).
+          # Upload the site as the "github-pages" artifact that deploy-pages
+          # expects. Exclude .git (its object files are hard links, which
+          # deploy-pages rejects) and .github (not part of the site).
           name: github-pages
-          path: '.'
+          path: |
+            .
+            !.git/**
+            !.github/**
           retention-days: 1
       - name: Deploy to GitHub Pages
         id: deployment
