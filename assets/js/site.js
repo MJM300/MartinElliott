@@ -42,12 +42,10 @@ function buildItem(o, i, tight){
   var el = document.createElement("button");
   el.className = "item" + (tight ? " tight" : "");
   el.setAttribute("aria-label","View "+o.t);
-  var priceLine = o.price ? '<div class="pr">'+o.price+'</div>' : "";
-  var printLine = o.p ? '<div class="pr line">'+o.p+'</div>' : "";
+  // Thumbnail captions show ONLY title, medium, size (no price / print info).
   el.innerHTML = '<div class="thumb">'+thumbContent(o,i)+'</div>'
     + '<div class="cap"><div class="t">'+o.t+'</div>'
-    + '<div class="m">'+o.m+(o.dim ? ' &middot; '+o.dim : '')+'</div>'
-    + priceLine + printLine + '</div>';
+    + '<div class="m">'+o.m+(o.dim ? ' &middot; '+o.dim : '')+'</div></div>';
   el.addEventListener("click", function(){ openWork(o); });
   return el;
 }
@@ -179,13 +177,24 @@ function renderLightbox(){
     ? '<img src="'+o.s+'" alt="'+o.t+'">'
     : artSVG(lbIndex);
   document.getElementById("lb-title").textContent = o.t;
+  // Main caption: medium · dimensions · price (of the original).
   var sub = [];
   if(o.m) sub.push(o.m);
   if(o.dim) sub.push(o.dim);
   if(o.price) sub.push(o.price);
   document.getElementById("lb-sub").textContent = sub.join(" · ") || "";
-  // Print availability line shown under the main caption (e.g. "A4 ×100 · A3 ×20").
-  document.getElementById("lb-p").textContent = o.p || "";
+  // Print availability line: e.g. "A4 prints £30 (100 available) · A3 prints £80 (20 available)".
+  function fmtPrice(v){ return v.indexOf("£") === 0 ? v : "£"+v; }
+  var p = [];
+  if(o.a4n && o.a4p){
+    var a4 = "A4 prints " + fmtPrice(o.a4p) + " (" + o.a4n + " available)" + (o.a4l === "Y" ? " · limited" : "");
+    p.push(a4);
+  }
+  if(o.a3n && o.a3p){
+    var a3 = "A3 prints " + fmtPrice(o.a3p) + " (" + o.a3n + " available)" + (o.a3l === "Y" ? " · limited" : "");
+    p.push(a3);
+  }
+  document.getElementById("lb-p").textContent = p.join(" · ") || "";
   var total = lbList.length;
   document.getElementById("lb-counter").textContent =
     (total > 1) ? ((lbIndex+1) + " of " + total) : "";

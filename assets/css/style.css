@@ -142,7 +142,7 @@ section.work .section-inner{max-width:1132px}
 .thumb img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .4s ease}
 .item:hover .thumb img{transform:scale(1.03)}
 .thumb svg{width:44%;height:auto;opacity:.85}
-.item .cap{flex:0 0 auto;padding-top:.28rem}
+.item .cap{flex:0 0 auto;padding-top:.28rem;text-align:center}
 .item .t{font-family:var(--serif);font-size:.88rem;line-height:1.2}
 .item .m{font-size:.68rem;color:var(--muted);letter-spacing:.02em;margin-top:.04rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item .pr{font-size:.72rem;color:var(--accent);margin-top:.08rem}
