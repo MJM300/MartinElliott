@@ -38,16 +38,13 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-pages-artifact@v3
         with:
-          # Upload ONLY the site files (HTML pages + assets). Uploading the
-          # whole repo (path: '.') drags in .git, whose object files are hard
-          # links that deploy-pages rejects.
-          name: github-pages
-          path: |
-            *.html
-            assets/**
-          retention-days: 1
+          # Upload the site as the "github-pages" artifact. upload-pages-artifact
+          # is the Pages-specific uploader: it creates the artifact in the exact
+          # format deploy-pages expects (upload-artifact@v4's format is rejected
+          # with "Artifact could not be deployed").
+          path: '.'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
