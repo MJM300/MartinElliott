@@ -38,10 +38,14 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
-          # Upload entire repository
+          # Upload the whole site as the "github-pages" artifact that
+          # deploy-pages expects. upload-artifact@v4 is the version the
+          # deploy step can reliably read (upload-pages-artifact@v3 races).
+          name: github-pages
           path: '.'
+          retention-days: 1
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
