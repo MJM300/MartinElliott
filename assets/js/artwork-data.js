@@ -6,7 +6,7 @@ var galleryWorks = [
   { t:"Alpine Accentor, Ayre Point, Cornwall. 2/4/2025", m:"watercolour/gouache", dim:"28 x 32 cm", price:"£180.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A0372.JPG" },
   { t:"“Tancho no mure”. Red-crowned Cranes. Tsurui, Hokkaido, 23/2/2025", m:"acrylic on board", dim:"50.5 x 40.5 cm", price:"£450 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A0917 (2).JPG" },
   { t:"Short-billed Dowitcher Drift Reservoir, 14/9/2026", m:"pencil and watercolour", dim:"21 x 30 cm", price:"£130 SOLD", a4n:"100", a4p:"45", s:PATH.gallery+"059A2190.JPG" },
-  { t:"“Snowy” Wandering Albatross, old male. Drake Passage, 15/1/2025", m:"acrylic on board", dim:"59 x 84 cm", price:"£800.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A3856.JPG" },
+  { t:"“Snowy” Wandering Albatross, old male. Drake Passage, 15/1/2025", m:"acrylic on board", dim:"59 x 84 cm", price:"£800 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A3856.JPG" },
   { t:"Grey-headed Albatrosses and grounded bergs, 12/1/2025", m:"acrylic on board", dim:"59 x 84 cm", price:"£650.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A3865.JPG" },
   { t:"“Into the Light” Light-mantled Sooty Albatross Drake Passage, 2/2/2026", m:"acrylic on canvas", dim:"81 x 101.5 cm", price:"£1,400.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A3872.JPG" },
   { t:"Blue Petrels, Drake Passage, 11/1/2025", m:"acrylic sketch", dim:"40.5 x 30.5 cm", price:"£150.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A3968.JPG" },
@@ -17,7 +17,7 @@ var galleryWorks = [
   { t:"Magellanic Penguins Gypsy Cove, Stanley 7/2/2026", m:"watercolour sketch", dim:"30 x 41 cm", price:"£150.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A6220.JPG" },
   { t:"“Gough” Wandering Albatross, imm.female, Drake Passage, 15/1/2025", m:"acrylic on board", dim:"50.5 x 40.5 cm", price:"£350 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A7743.JPG" },
   { t:"Rough-legged Buzzard, Skewjack, Land’s End, 7/11/2024", m:"acrylic on board", dim:"50.5 x 40.5 cm", price:"£270 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A7764.JPG" },
-  { t:"Lesser Kestrel, male, Croft Pascoe, 1/5/2026", m:"water-colour/gouache", dim:"30 x 36 cm", price:"£225.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"2026-06-12-15-5-35-01.jpg" },
+  { t:"Lesser Kestrel, male, Croft Pascoe, 1/5/2026", m:"watercolour/gouache", dim:"30 x 36 cm", price:"£225.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"2026-06-12-15-5-35-01.jpg" },
   { t:"Chinstrap Penguins off Elephant Island, 15/1/2025", m:"acrylic on board", dim:"40.5 x 50.5 cm", price:"£400 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"6H2A1169.JPG" },
   { t:"South Polar Skuas off Paradise Bay, 13/1/2025", m:"acrylic on board", dim:"84 x 59 cm", price:"£600 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"IMG_0388.JPG" },
   { t:"Trindade Petrel, Gwennap Head, 29/7/2019", m:"oil on board", dim:"40.5 x 50.5 cm", price:"£400 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"IMG_1623 .2.JPG" },
@@ -31,7 +31,7 @@ var galleryWorks = [
 
 /* PRINTS */
 var printItems = [
-  { t:"Killdeer, Chapel Amble, 3/4/2026 “For Royston”", m:"water-colour", dim:"21 x 30 cm", price:"original not for sale", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"2026-05-16-15-11-10-01.jpg" },
+  { t:"Killdeer, Chapel Amble, 3/4/2026 “For Royston”", m:"watercolour", dim:"21 x 30 cm", price:"original not for sale", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"2026-05-16-15-11-10-01.jpg" },
   { t:"Magnolia Warbler, Pembrokeshire, September 2023", m:"watercolour detail", dim:"22 x 14 cm", price:"original not for sale", a4n:"100", a4p:"45", s:PATH.gallery+"6H2A9941.JPG" },
   { t:"Gannets inside the Brissons", m:"oil on board", dim:"40.5 x 50.5 cm", price:"original not for sale", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"IMG_5266.JPG" },
   { t:"Bonxie (Great Skua), Foula, June 2012", m:"oil sketch on paper", dim:"41 x 30 cm", price:"SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"IMG_9578.JPG" },
@@ -49,7 +49,7 @@ var printItems = [
   { t:"Great Shearwater and “British” Storm Petrels", m:"oil on board", dim:"30 x 41 cm", price:"SOLD", a4n:"100", a4p:"30", a3n:"20", a3p:"80", s:PATH.gallery+"PA122268 (2).JPG" },
   { t:"Scillonian II pelagic “Dream Team”", m:"pencil and chalk", dim:"30 x 41 cm", price:"SOLD", a3n:"100", a3p:"80", s:PATH.gallery+"modify.JPG" },
   { t:"Ivory Gull, Inverness, June 1995", m:"watercolour/gouache", dim:"17.5 x 23.5 cm", price:"SOLD", a4n:"150", a4p:"45", s:PATH.gallery+"ivory.JPG" },
-  { t:"Red-breasted Nuthatch Holkham Pines, October 1989", m:"Water-colour", dim:"18.5 x 27 cm", price:"SOLD", a3n:"150", a3p:"80", s:PATH.gallery+"rbnut.JPG" },
+  { t:"Red-breasted Nuthatch Holkham Pines, October 1989", m:"watercolour", dim:"18.5 x 27 cm", price:"SOLD", a3n:"150", a3p:"80", s:PATH.gallery+"rbnut.JPG" },
   { t:"American “land-birds” montage, Scilly October 1985", m:"pencil", dim:"25.5 x 42.5 cm", price:"SOLD", a3n:"120", a3p:"30", s:PATH.gallery+"yanks85.JPG" },
   { t:"Waxwing Blakeney, March 1986", m:"pencil", dim:"19.5 x 20.5 cm", price:"SOLD", a3n:"100", a3p:"30", s:PATH.gallery+"wax1.JPG" },
 ];
