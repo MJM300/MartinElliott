@@ -62,10 +62,18 @@ function initPager(gridId, data){
   if(!grid) return;
   var page = 0;
   var per = 1;
+  var loaded = 0;   // phone mode: how many items are currently in the grid
   // Row cap: 3 rows per page on any desktop/monitor (4 across x 3 = 12/page);
-  // small screens cap by what physically fits. Once the window gets very large
-  // we still keep 3 rows so the gallery doesn't balloon.
-  function capRows(){ return 3; }
+  // portrait phones 4 rows (2 across x 4 = 8/page), landscape phones 2 rows
+  // (4 across x 2 = 8/page) — matching the mobile "Load more" pager.
+  function capRows(){
+    if(window.innerWidth <= 640) return 4;
+    if(window.innerWidth <= 900 && window.innerHeight <= 500) return 2;
+    return 3;
+  }
+  function isPhone(){
+    return window.innerWidth <= 640 || (window.innerWidth <= 900 && window.innerHeight <= 500);
+  }
 
   // Measure the real CSS row gap so paging maths match the actual rendered grid.
   function rowGap(){
@@ -106,11 +114,28 @@ function initPager(gridId, data){
   function totalPages(){ return Math.max(1, Math.ceil(data.length / per)); }
 
   function render(){
+    var p = document.getElementById("pager");
+    if(isPhone()){
+      // Mobile: "Load more" APPENDS the next batch to the grid.
+      var slice = data.slice(loaded, loaded + per);
+      slice.forEach(function(o,i){ grid.appendChild(buildItem(o, loaded+i)); });
+      loaded += slice.length;
+      if(!p) return;
+      var remaining = data.length - loaded;
+      if(remaining > 0){
+        p.innerHTML = '<button class="arrow loadmore" id="pgMore">Load more<span class="cnt"> &middot; '+remaining+' more</span></button>';
+        var more = document.getElementById("pgMore");
+        if(more) more.addEventListener("click", function(){ render(); });
+      } else {
+        p.innerHTML = '<span class="all-shown">All '+data.length+' works shown</span>';
+      }
+      return;
+    }
+    // Desktop: page-based paging with arrows.
     var start = page * per;
     var slice = data.slice(start, start + per);
     grid.innerHTML = "";
     slice.forEach(function(o,i){ grid.appendChild(buildItem(o, start+i)); });
-    var p = document.getElementById("pager");
     if(!p) return;
     var tp = totalPages();
     p.innerHTML =
@@ -129,7 +154,7 @@ function initPager(gridId, data){
 
   per = estimatePer();
   render();
-  if(correctPer(getCols())){
+  if(!isPhone() && correctPer(getCols())){
     page = Math.min(page, totalPages()-1);
     render();
   }
@@ -139,9 +164,15 @@ function initPager(gridId, data){
     if(Math.abs(window.innerWidth-lastW)>30 || Math.abs(window.innerHeight-lastH)>30){
       lastW = window.innerWidth; lastH = window.innerHeight;
       per = estimatePer();
-      page = Math.min(page, totalPages()-1);
-      render();
-      if(correctPer(getCols())){ page = Math.min(page, totalPages()-1); render(); }
+      if(isPhone()){
+        grid.innerHTML = "";
+        loaded = 0;
+        render();
+      } else {
+        page = Math.min(page, totalPages()-1);
+        render();
+        if(correctPer(getCols())){ page = Math.min(page, totalPages()-1); render(); }
+      }
     }
   });
 }

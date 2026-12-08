@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobile layout options — Martin Elliott</title>
+<style>
+  :root{
+    --bg:#191713; --ink:#F0EBE3; --muted:#D6CDC0; --accent:#C99B5B;
+    --line:rgba(255,255,255,.14); --surface:#211E1A;
+    --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0e0d0b;color:var(--ink);font-family:var(--sans);padding:2.2rem 1.6rem 3rem}
+  .board-head{max-width:1200px;margin:0 auto 1.6rem}
+  .board-head h1{font-family:var(--serif);font-weight:400;font-size:1.7rem}
+  .board-head p{color:var(--muted);font-size:.85rem;margin-top:.35rem;max-width:75ch;line-height:1.5}
+  .board{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.6rem}
+  .opt{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:1.1rem 1.1rem 1.3rem}
+  .opt h2{font-family:var(--serif);font-weight:400;font-size:1.05rem;display:flex;align-items:baseline;gap:.55rem}
+  .opt h2 .tag{font-family:var(--sans);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .opt .desc{color:var(--muted);font-size:.76rem;line-height:1.45;margin:.45rem 0 .9rem;min-height:2.9em}
+  .phone{width:300px;height:649px;margin:0 auto;border-radius:26px;border:2px solid #3a362f;background:#000;padding:8px;position:relative}
+  .phone .screen{width:100%;height:100%;border-radius:19px;overflow:hidden;position:relative;background:var(--bg)}
+  .phone .screen .inner{width:390px;height:844px;transform:scale(0.7282);transform-origin:top left}
+  .phone .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:86px;height:18px;background:#000;border-radius:10px;z-index:50}
+  /* landscape phones */
+  .land-row{max-width:1200px;margin:2.4rem auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:1.6rem}
+  .land-row .opt .desc{min-height:0}
+  .phone-l{width:440px;height:213px;margin:0 auto;border-radius:22px;border:2px solid #3a362f;background:#000;padding:7px;position:relative}
+  .phone-l .screen{width:100%;height:100%;border-radius:16px;overflow:hidden;position:relative;background:var(--bg)}
+  .phone-l .screen .inner{width:844px;height:390px;transform:scale(0.5);transform-origin:top left}
+  .phone-l .notch{position:absolute;top:7px;left:50%;transform:translateX(-50%);width:70px;height:14px;background:#000;border-radius:8px;z-index:50}
+  /* ---------- shared site chrome (scaled inside .inner) ---------- */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+  .brand{font-family:var(--serif);font-size:15px;line-height:1.15;text-align:left}
+  .brand small{display:block;font-family:var(--sans);font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .nav-links{display:flex;gap:14px;font-size:11px;color:var(--muted);white-space:nowrap}
+  .nav-links a{color:var(--muted);text-decoration:none}
+  .nav-links a.on{color:var(--accent)}
+  .burger{display:none;width:34px;height:34px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);font-size:17px;line-height:1;cursor:pointer}
+  .foot{position:absolute;bottom:0;left:0;right:0;border-top:1px solid var(--line);padding:9px 0;text-align:center;font-size:9.5px;color:var(--muted);background:var(--bg)}
+  .foot .fb{font-family:var(--serif);font-size:12px;color:var(--ink)}
+  /* ---------- Option A: quick fixes ---------- */
+  .a1{position:relative;height:100%;overflow:hidden}
+  .a1 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 35%}
+  .a1 .content{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(14,13,11,.72);border-radius:8px;padding:18px 20px;text-align:center}
+  .a1 .eyebrow{font-size:8px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .a1 h1{font-family:var(--serif);font-weight:300;font-size:clamp(30px,9vw,40px);line-height:1.02}
+  .a1 .tagline{color:var(--muted);font-size:11.5px;margin:10px auto 0;max-width:300px;line-height:1.5}
+  .a1 .cta{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .btn{display:inline-block;background:var(--accent);color:#14100b;text-decoration:none;padding:9px 16px;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;border:1px solid var(--accent);font-weight:600}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  /* ---------- Option B: hamburger nav ---------- */
+  .b1{position:relative;height:100%;overflow:hidden}
+  .b1 .nav .nav-links{display:none}
+  .b1 .nav .burger{display:block}
+  .b1 .menu{position:absolute;top:63px;left:0;right:0;background:#14120f;border-bottom:1px solid var(--line);z-index:40;padding:6px 0;box-shadow:0 18px 30px rgba(0,0,0,.5)}
+  .b1 .menu a{display:block;padding:12px 22px;color:var(--ink);text-decoration:none;font-size:13px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .b1 .menu a:last-child{border-bottom:none}
+  .b1 .menu a.on{color:var(--accent)}
+  .b1 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 35%}
+  .b1 .content{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(14,13,11,.72);border-radius:8px;padding:18px 20px;text-align:center}
+  .b1 .eyebrow{font-size:8px;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .b1 h1{font-family:var(--serif);font-weight:300;font-size:clamp(30px,9vw,40px);line-height:1.02}
+  .b1 .tagline{color:var(--muted);font-size:11.5px;margin:10px auto 0;max-width:300px;line-height:1.5}
+  .b1 .cta{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  /* ---------- Option C: stacked hero, SHORT text panel (more photo) ---------- */
+  .c1{position:relative;height:100%;display:flex;flex-direction:column}
+  .c1 .hero{flex:0 0 68%;position:relative;overflow:hidden}
+  .c1 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 35%}
+  .c1 .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px 18px;background:var(--bg)}
+  .c1 .eyebrow{font-size:7.5px;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .c1 h1{font-family:var(--serif);font-weight:300;font-size:clamp(26px,8vw,34px);line-height:1.02}
+  .c1 .tagline{color:var(--muted);font-size:10px;margin:6px auto 0;max-width:320px;line-height:1.45}
+  .c1 .cta{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+  /* ---------- Option D: gallery 8/page + Load more ---------- */
+  .d1{position:relative;height:100%;display:flex;flex-direction:column;background:var(--bg)}
+  .d1 .head{padding:14px 18px 4px;text-align:left}
+  .d1 .head .eyebrow{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+  .d1 .head h2{font-family:var(--serif);font-weight:400;font-size:20px;margin-top:2px}
+  .d1 .grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 16px;align-content:start;overflow:hidden}
+  .d1 .tile{background:#26221d;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+  .d1 .tile img{width:100%;aspect-ratio:3/2;object-fit:contain;background:#1c1915;display:block}
+  .d1 .tile .cap{padding:5px 6px 7px;text-align:center}
+  .d1 .tile .cap .t{font-size:8.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .d1 .tile .cap .m{font-size:7px;color:var(--muted);margin-top:1px}
+  .d1 .more{display:block;width:calc(100% - 32px);margin:0 16px 12px;padding:11px;background:transparent;border:1px solid var(--line);color:var(--ink);font-size:10px;letter-spacing:.12em;text-transform:uppercase;border-radius:4px;cursor:pointer}
+  .d1 .more b{color:var(--accent);font-weight:600}
+  /* ---------- Option E: lightbox, arrows UNDER the picture ---------- */
+  .e1{position:relative;height:100%;display:flex;flex-direction:column;background:#0a0908}
+  .e1 .nav{background:#0a0908}
+  .e1 .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:0 8px;min-height:0}
+  .e1 .stage img{max-width:100%;max-height:100%;object-fit:contain}
+  .e1 .x{position:absolute;top:10px;right:12px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .e1 .navrow{display:flex;justify-content:space-between;align-items:center;padding:7px 16px 5px;border-top:1px solid rgba(255,255,255,.08)}
+  .e1 .arr{width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .e1 .bar{border-top:1px solid var(--line);padding:9px 14px 11px;text-align:center;background:#0a0908}
+  .e1 .bar .t{font-family:var(--serif);font-size:11.5px;line-height:1.3}
+  .e1 .bar .s{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .e1 .bar .p{font-size:8.5px;color:var(--accent);margin-top:3px;line-height:1.4}
+  .e1 .bar .c{font-size:8px;color:var(--muted);margin-top:4px;letter-spacing:.1em}
+  /* landscape variants: what each layout does sideways */
+  .l-a1,.l-b1{position:relative;height:100%;overflow:hidden}
+  .l-a1 .bg,.l-b1 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:65% 35%}
+  .l-a1 .content,.l-b1 .content{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);z-index:2;background:rgba(14,13,11,.72);border-radius:8px;padding:12px 18px;text-align:center}
+  .l-a1 .eyebrow,.l-b1 .eyebrow{font-size:7px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .l-a1 h1,.l-b1 h1{font-family:var(--serif);font-weight:300;font-size:24px;line-height:1.02}
+  .l-a1 .tagline,.l-b1 .tagline{color:var(--muted);font-size:9.5px;margin:5px auto 0;max-width:520px;line-height:1.4}
+  .l-a1 .cta,.l-b1 .cta{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .l-b1 .nav .nav-links{display:none}
+  .l-b1 .nav .burger{display:block}
+  .l-b1 .menu{position:absolute;top:63px;left:0;right:0;background:#14120f;border-bottom:1px solid var(--line);z-index:40;padding:4px 0}
+  .l-b1 .menu a{display:block;padding:9px 22px;color:var(--ink);text-decoration:none;font-size:12px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .l-b1 .menu a.on{color:var(--accent)}
+  .l-c1{position:relative;height:100%;display:flex;flex-direction:column}
+  .l-c1 .hero{flex:0 0 64%;position:relative;overflow:hidden}
+  .l-c1 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+  .l-c1 .body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:6px 16px;background:var(--bg)}
+  .l-c1 .eyebrow{font-size:6.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .l-c1 h1{font-family:var(--serif);font-weight:300;font-size:20px;line-height:1.02}
+  .l-c1 .tagline{color:var(--muted);font-size:8.5px;margin:4px auto 0;max-width:600px;line-height:1.4}
+  .l-c1 .cta{display:flex;gap:7px;justify-content:center;margin-top:7px}
+  .l-d1{position:relative;height:100%;display:flex;flex-direction:column;background:var(--bg)}
+  .l-d1 .head{padding:10px 16px 2px;text-align:left}
+  .l-d1 .head .eyebrow{font-size:7px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .l-d1 .head h2{font-family:var(--serif);font-weight:400;font-size:16px;margin-top:1px}
+  .l-d1 .grid{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 14px;align-content:start;overflow:hidden}
+  .l-d1 .tile{background:#26221d;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .l-d1 .tile img{width:100%;aspect-ratio:3/2;object-fit:contain;background:#1c1915;display:block}
+  .l-d1 .tile .cap{padding:3px 4px 5px;text-align:center}
+  .l-d1 .tile .cap .t{font-size:7px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .l-d1 .tile .cap .m{font-size:6px;color:var(--muted);margin-top:1px}
+  .l-d1 .more{display:block;width:calc(100% - 28px);margin:0 14px 8px;padding:8px;background:transparent;border:1px solid var(--line);color:var(--ink);font-size:9px;letter-spacing:.12em;text-transform:uppercase;border-radius:3px}
+  .l-d1 .more b{color:var(--accent)}
+  .l-e1{position:relative;height:100%;display:flex;flex-direction:column;background:#0a0908}
+  .l-e1 .nav{background:#0a0908;padding:8px 16px}
+  .l-e1 .stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;padding:0 6px;min-height:0}
+  .l-e1 .stage img{max-width:100%;max-height:100%;object-fit:contain}
+  .l-e1 .x{position:absolute;top:6px;right:10px;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+  .l-e1 .navrow{display:flex;justify-content:space-between;align-items:center;padding:5px 16px 3px;border-top:1px solid rgba(255,255,255,.08)}
+  .l-e1 .arr{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .l-e1 .bar{border-top:1px solid var(--line);padding:6px 14px 8px;text-align:center;background:#0a0908}
+  .l-e1 .bar .t{font-family:var(--serif);font-size:10px;line-height:1.25}
+  .l-e1 .bar .s{font-size:8px;color:var(--muted);margin-top:2px}
+  .l-e1 .bar .p{font-size:7.5px;color:var(--accent);margin-top:2px}
+  .l-e1 .bar .c{font-size:7px;color:var(--muted);margin-top:3px}
+  .note{max-width:1200px;margin:1.8rem auto 0;color:var(--muted);font-size:.78rem;line-height:1.6}
+  .note b{color:var(--ink)}
+  .land-head{max-width:1200px;margin:2.6rem auto 0;display:flex;align-items:baseline;gap:.7rem}
+  .land-head h2{font-family:var(--serif);font-weight:400;font-size:1.3rem}
+  .land-head span{color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+
+<div class="board-head">
+  <h1>Mobile layout options — Martin Elliott</h1>
+  <p>Five ways to fix the site on phones, shown at 390×844 portrait (iPhone 12–15 size). A and B are quick fixes; C is a bigger home-page redesign; D and E address the gallery and lightbox. Below the board, each option is also shown in landscape (844×390) so you can see what happens when the phone is turned sideways.</p>
+</div>
+
+<div class="board">
+
+  <!-- ============ OPTION A ============ -->
+  <div class="opt">
+    <h2><span class="tag">Option A</span> Quick fixes</h2>
+    <p class="desc">Hero text panel centred (no more off-screen left offset), headline scales with the screen, and the page is allowed to scroll so nothing is ever cut off.</p>
+    <div class="phone"><div class="screen"><div class="inner">
+      <div class="a1">
+        <img class="bg" src="assets/media/hero-home.jpg" alt="">
+        <div class="content">
+          <div class="eyebrow">Contemporary Bird &amp; Wildlife Art</div>
+          <h1>Martin Elliott</h1>
+          <p class="tagline">Original paintings and limited-edition prints capturing the character and movement of birds and wildlife.</p>
+          <div class="cta">
+            <a class="btn" href="#">Originals for sale</a>
+            <a class="btn ghost" href="#">Prints</a>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <!-- ============ OPTION B ============ -->
+  <div class="opt">
+    <h2><span class="tag">Option B</span> Hamburger nav</h2>
+    <p class="desc">The six links collapse into a ☰ menu on phones — brand left, tap to open a full-width list. Removes the cramped two-row wrap and horizontal scrolling.</p>
+    <div class="phone"><div class="screen"><div class="inner">
+      <div class="b1">
+        <div class="nav">
+          <div class="brand">Martin Elliott<small>Bird &amp; Wildlife Artist</small></div>
+          <button class="burger">☰</button>
+        </div>
+        <div class="menu">
+          <a href="#" class="on">Home</a>
+          <a href="#">Originals</a>
+          <a href="#">Prints</a>
+          <a href="#">Sketchbook</a>
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+        </div>
+        <img class="bg" src="assets/media/hero-home.jpg" alt="">
+        <div class="content">
+          <div class="eyebrow">Contemporary Bird &amp; Wildlife Art</div>
+          <h1>Martin Elliott</h1>
+          <p class="tagline">Original paintings and limited-edition prints capturing the character and movement of birds and wildlife.</p>
+          <div class="cta">
+            <a class="btn" href="#">Originals for sale</a>
+            <a class="btn ghost" href="#">Prints</a>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <!-- ============ OPTION C ============ -->
+  <div class="opt">
+    <h2><span class="tag">Option C</span> Stacked hero — short panel</h2>
+    <p class="desc">Photo on top now takes ~68% of the screen; the text panel below is compact (smaller headline, tighter spacing) so much more of the artwork is visible.</p>
+    <div class="phone"><div class="screen"><div class="inner">
+      <div class="c1">
+        <div class="hero"><img src="assets/media/hero-home.jpg" alt=""></div>
+        <div class="body">
+          <div class="eyebrow">Contemporary Bird &amp; Wildlife Art</div>
+          <h1>Martin Elliott</h1>
+          <p class="tagline">Original paintings and limited-edition prints capturing the character and movement of birds and wildlife.</p>
+          <div class="cta">
+            <a class="btn" href="#">Originals for sale</a>
+            <a class="btn ghost" href="#">Prints</a>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <!-- ============ OPTION D ============ -->
+  <div class="opt">
+    <h2><span class="tag">Option D</span> Gallery paging</h2>
+    <p class="desc">Two columns, four rows (8 per page) and a "Load more" button instead of ‹/› arrows — less tapping, and the count grows as you go.</p>
+    <div class="phone"><div class="screen"><div class="inner">
+      <div class="d1">
+        <div class="head">
+          <div class="eyebrow">Selected works</div>
+          <h2>Originals</h2>
+        </div>
+        <div class="grid">
+          <div class="tile"><img src="assets/gallery/059A0372.JPG" alt=""><div class="cap"><div class="t">Alpine Accentor, Ayre Point</div><div class="m">watercolour/gouache · 28 x 32 cm</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A0917 (2).JPG" alt=""><div class="cap"><div class="t">“Tancho no mure” Red-crowned Cranes</div><div class="m">acrylic on board · 50.5 x 40.5 cm</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A2190.JPG" alt=""><div class="cap"><div class="t">Short-billed Dowitcher</div><div class="m">pencil and watercolour · 21 x 30 cm</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3856.JPG" alt=""><div class="cap"><div class="t">“Snowy” Wandering Albatross</div><div class="m">acrylic on board · 59 x 84 cm</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3865.JPG" alt=""><div class="cap"><div class="t">Grey-headed Albatrosses</div><div class="m">acrylic on board · 59 x 84 cm</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3872.JPG" alt=""><div class="cap"><div class="t">“Into the Light” Sooty Albatross</div><div class="m">acrylic on canvas · 81 x 101.5 cm</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3968.JPG" alt=""><div class="cap"><div class="t">Blue Petrels, Drake Passage</div><div class="m">acrylic sketch · 40.5 x 30.5 cm</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A4043.JPG" alt=""><div class="cap"><div class="t">Scopoli’s and Cory’s Shearwaters</div><div class="m">pencil and chalk · 41 x 30 cm</div></div></div>
+        </div>
+        <button class="more">Load more <b>↓</b></button>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <!-- ============ OPTION E ============ -->
+  <div class="opt">
+    <h2><span class="tag">Option E</span> Lightbox — arrows below</h2>
+    <p class="desc">The ‹ › arrows now sit in their own row UNDER the picture (with the caption below that), so they never overlap the artwork on a narrow screen.</p>
+    <div class="phone"><div class="screen"><div class="inner">
+      <div class="e1">
+        <div class="nav">
+          <div class="brand">Martin Elliott<small>Bird &amp; Wildlife Artist</small></div>
+        </div>
+        <div class="stage">
+          <img src="assets/gallery/059A3856.JPG" alt="">
+          <button class="x">×</button>
+        </div>
+        <div class="navrow">
+          <button class="arr">‹</button>
+          <button class="arr">›</button>
+        </div>
+        <div class="bar">
+          <div class="t">“Snowy” Wandering Albatross, old male. Drake Passage, 15/1/2025</div>
+          <div class="s">acrylic on board · 59 x 84 cm · £800 SOLD</div>
+          <div class="p">A4 prints £45 (limited edition of 100) · A3 prints £80 (limited edition of 20)</div>
+          <div class="c">1 of 24</div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+</div>
+
+<!-- ============ LANDSCAPE ============ -->
+<div class="land-head">
+  <h2>Landscape (phone held sideways)</h2>
+  <span>844×390 — what each option does when the phone is rotated</span>
+</div>
+
+<div class="land-row">
+
+  <div class="opt">
+    <h2><span class="tag">A · landscape</span> Works fine</h2>
+    <p class="desc">The hero image fills the wide screen and the centred text panel still reads well. No change needed.</p>
+    <div class="phone-l"><div class="screen"><div class="inner">
+      <div class="l-a1">
+        <img class="bg" src="assets/media/hero-home.jpg" alt="">
+        <div class="content">
+          <div class="eyebrow">Contemporary Bird &amp; Wildlife Art</div>
+          <h1>Martin Elliott</h1>
+          <p class="tagline">Original paintings and limited-edition prints capturing the character and movement of birds and wildlife.</p>
+          <div class="cta">
+            <a class="btn" href="#">Originals for sale</a>
+            <a class="btn ghost" href="#">Prints</a>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <div class="opt">
+    <h2><span class="tag">B · landscape</span> Works fine</h2>
+    <p class="desc">Hamburger menu still collapses the links; the dropdown opens over the hero. No change needed.</p>
+    <div class="phone-l"><div class="screen"><div class="inner">
+      <div class="l-b1">
+        <div class="nav">
+          <div class="brand">Martin Elliott<small>Bird &amp; Wildlife Artist</small></div>
+          <button class="burger">☰</button>
+        </div>
+        <div class="menu">
+          <a href="#" class="on">Home</a>
+          <a href="#">Originals</a>
+          <a href="#">Prints</a>
+          <a href="#">Sketchbook</a>
+          <a href="#">About</a>
+          <a href="#">Contact</a>
+        </div>
+        <img class="bg" src="assets/media/hero-home.jpg" alt="">
+        <div class="content">
+          <div class="eyebrow">Contemporary Bird &amp; Wildlife Art</div>
+          <h1>Martin Elliott</h1>
+          <p class="tagline">Original paintings and limited-edition prints capturing the character and movement of birds and wildlife.</p>
+          <div class="cta">
+            <a class="btn" href="#">Originals for sale</a>
+            <a class="btn ghost" href="#">Prints</a>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <div class="opt">
+    <h2><span class="tag">C · landscape</span> Needs a breakpoint</h2>
+    <p class="desc">The stacked layout wastes the wide screen — a short photo strip on top, text squeezed below. In landscape it should switch to photo-left / text-right (like the desktop hero).</p>
+    <div class="phone-l"><div class="screen"><div class="inner">
+      <div class="l-c1">
+        <div class="hero"><img src="assets/media/hero-home.jpg" alt=""></div>
+        <div class="body">
+          <div class="eyebrow">Contemporary Bird &amp; Wildlife Art</div>
+          <h1>Martin Elliott</h1>
+          <p class="tagline">Original paintings and limited-edition prints capturing the character and movement of birds and wildlife.</p>
+          <div class="cta">
+            <a class="btn" href="#">Originals for sale</a>
+            <a class="btn ghost" href="#">Prints</a>
+          </div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <div class="opt">
+    <h2><span class="tag">D · landscape</span> Needs a breakpoint</h2>
+    <p class="desc">Two columns of tiles become huge on a wide screen. In landscape the grid should widen to 4 columns (shown here) so more works fit per page.</p>
+    <div class="phone-l"><div class="screen"><div class="inner">
+      <div class="l-d1">
+        <div class="head">
+          <div class="eyebrow">Selected works</div>
+          <h2>Originals</h2>
+        </div>
+        <div class="grid">
+          <div class="tile"><img src="assets/gallery/059A0372.JPG" alt=""><div class="cap"><div class="t">Alpine Accentor</div><div class="m">watercolour/gouache</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A0917 (2).JPG" alt=""><div class="cap"><div class="t">Red-crowned Cranes</div><div class="m">acrylic on board</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A2190.JPG" alt=""><div class="cap"><div class="t">Short-billed Dowitcher</div><div class="m">pencil and watercolour</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3856.JPG" alt=""><div class="cap"><div class="t">Wandering Albatross</div><div class="m">acrylic on board</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3865.JPG" alt=""><div class="cap"><div class="t">Grey-headed Albatrosses</div><div class="m">acrylic on board</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3872.JPG" alt=""><div class="cap"><div class="t">Sooty Albatross</div><div class="m">acrylic on canvas</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A3968.JPG" alt=""><div class="cap"><div class="t">Blue Petrels</div><div class="m">acrylic sketch</div></div></div>
+          <div class="tile"><img src="assets/gallery/059A4043.JPG" alt=""><div class="cap"><div class="t">Shearwaters</div><div class="m">pencil and chalk</div></div></div>
+        </div>
+        <button class="more">Load more <b>↓</b></button>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+  <div class="opt">
+    <h2><span class="tag">E · landscape</span> Works fine</h2>
+    <p class="desc">Arrows under the picture work well sideways too — the image gets the wide space, arrows and caption sit below. No change needed.</p>
+    <div class="phone-l"><div class="screen"><div class="inner">
+      <div class="l-e1">
+        <div class="nav">
+          <div class="brand">Martin Elliott<small>Bird &amp; Wildlife Artist</small></div>
+        </div>
+        <div class="stage">
+          <img src="assets/gallery/059A3856.JPG" alt="">
+          <button class="x">×</button>
+        </div>
+        <div class="navrow">
+          <button class="arr">‹</button>
+          <button class="arr">›</button>
+        </div>
+        <div class="bar">
+          <div class="t">“Snowy” Wandering Albatross, old male. Drake Passage, 15/1/2025</div>
+          <div class="s">acrylic on board · 59 x 84 cm · £800 SOLD</div>
+          <div class="p">A4 prints £45 (limited edition of 100) · A3 prints £80 (limited edition of 20)</div>
+          <div class="c">1 of 24</div>
+        </div>
+      </div>
+    </div></div><div class="notch"></div></div>
+  </div>
+
+</div>
+
+<p class="note"><b>Landscape summary:</b> A, B and E work as-is when the phone is turned sideways. <b>C</b> and <b>D</b> would need a landscape breakpoint — C should switch to photo-left/text-right, and D should widen to 4 columns. Both are small CSS additions, not redesigns.</p>
+
+</body>
+</html>
