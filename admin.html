@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Martin Elliott Art</title>
+<style>
+  :root {
+    --bg: #191713;
+    --bg2: #2a2825;
+    --bg3: #3a3835;
+    --text: #e8e0d4;
+    --muted: #8a8278;
+    --accent: #C99B5B;
+    --danger: #c45;
+    --success: #4a9;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Login Screen ── */
+  .login-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    flex: 1;
+  }
+  .login-box {
+    background: var(--bg2);
+    border: 1px solid var(--bg3);
+    border-radius: 12px;
+    padding: 2.5rem 2rem;
+    width: 380px;
+    text-align: center;
+  }
+  .login-box h2 {
+    font-size: 1.2rem;
+    margin-bottom: .4rem;
+  }
+  .login-box p {
+    font-size: .82rem;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    line-height: 1.5;
+  }
+  .login-box label {
+    display: block;
+    text-align: left;
+    font-size: .75rem;
+    color: var(--muted);
+    margin-bottom: .25rem;
+    margin-top: .8rem;
+  }
+  .login-box input {
+    width: 100%;
+    padding: .65rem .8rem;
+    border: 1px solid var(--bg3);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: .9rem;
+    outline: none;
+  }
+  .login-box input:focus {
+    border-color: var(--accent);
+  }
+  .login-box input::placeholder {
+    color: #555;
+  }
+  .login-box button {
+    width: 100%;
+    padding: .7rem;
+    background: var(--accent);
+    color: #191713;
+    border: none;
+    border-radius: 6px;
+    font-size: .95rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 1rem;
+  }
+  .login-box button:hover {
+    opacity: .9;
+  }
+  .login-box button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+  .login-error {
+    color: var(--danger);
+    font-size: .8rem;
+    margin-top: .6rem;
+    display: none;
+  }
+  .login-hint {
+    font-size: .7rem;
+    color: #555;
+    margin-top: .8rem;
+    line-height: 1.5;
+  }
+  .login-hint a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  /* ── Admin Dashboard ── */
+  .admin-screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .admin-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--bg3);
+    padding: .8rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .admin-header h1 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+  .header-actions {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+  }
+  .status-badge {
+    font-size: .72rem;
+    padding: .2rem .55rem;
+    border-radius: 4px;
+    background: var(--bg3);
+    color: var(--muted);
+  }
+  .status-badge.saving {
+    background: var(--accent);
+    color: #191713;
+  }
+  .status-badge.saved {
+    background: var(--success);
+    color: #fff;
+  }
+  .status-badge.error {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-logout {
+    padding: .35rem .7rem;
+    background: transparent;
+    border: 1px solid var(--bg3);
+    color: var(--muted);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: .8rem;
+  }
+  .btn-logout:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── Section Tabs ── */
+  .section-tabs {
+    display: flex;
+    gap: .5rem;
+    padding: .8rem 1.5rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--bg3);
+    overflow-x: auto;
+  }
+  .section-tab {
+    padding: .45rem 1rem;
+    background: var(--bg2);
+    border: 1px solid var(--bg3);
+    border-radius: 4px;
+    color: var(--muted);
+    font-size: .82rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .section-tab:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .section-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #191713;
+    font-weight: 600;
+  }
+
+  /* ── Artwork Cards ── */
+  .admin-content {
+    flex: 1;
+    padding: 1.25rem 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .artwork-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.1rem;
+  }
+  .artwork-card {
+    background: var(--bg2);
+    border: 1px solid var(--bg3);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .artwork-card:hover {
+    border-color: var(--accent);
+  }
+  .artwork-card.sold {
+    opacity: .55;
+  }
+  .artwork-thumb {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+  }
+  .artwork-info {
+    padding: .9rem;
+  }
+  .artwork-title {
+    font-size: .88rem;
+    font-weight: 600;
+    margin-bottom: .2rem;
+    line-height: 1.35;
+  }
+  .artwork-medium {
+    font-size: .72rem;
+    color: var(--muted);
+    margin-bottom: .65rem;
+  }
+  .artwork-controls {
+    display: flex;
+    gap: .55rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .price-field {
+    flex: 1;
+    min-width: 100px;
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--bg3);
+    border-radius: 4px;
+    padding: .3rem .45rem;
+  }
+  .price-field label {
+    font-size: .65rem;
+    color: var(--muted);
+    margin-right: .35rem;
+    white-space: nowrap;
+  }
+  .price-field input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: .85rem;
+    outline: none;
+    width: 60px;
+  }
+  .price-field input:focus {
+    border-bottom: 1px solid var(--accent);
+  }
+  .nf-toggle {
+    padding: .3rem .6rem;
+    border: 1px solid var(--bg3);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: .68rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nf-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .nf-toggle.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #191713;
+  }
+  .nf-label {
+    font-size: .72rem;
+    color: var(--accent);
+    font-style: italic;
+    display: none;
+  }
+  .nf-label.show {
+    display: inline;
+  }
+  .sold-toggle {
+    padding: .3rem .6rem;
+    border: 1px solid var(--bg3);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: .68rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sold-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .sold-toggle.active {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+
+  /* ── Save Bar ── */
+  .save-bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--bg3);
+    padding: .8rem 1.5rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: .6rem;
+  }
+  .btn-save {
+    padding: .55rem 1.3rem;
+    background: var(--accent);
+    color: #191713;
+    border: none;
+    border-radius: 6px;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-save:hover {
+    opacity: .9;
+  }
+  .btn-save:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+  .btn-cancel {
+    padding: .55rem 1.3rem;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--bg3);
+    border-radius: 6px;
+    font-size: .88rem;
+    cursor: pointer;
+  }
+  .btn-cancel:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── Screens ── */
+  .screen { display: none; }
+  .screen.active { display: flex; }
+  .screen.admin-screen { display: flex; }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .artwork-grid {
+      grid-template-columns: 1fr;
+    }
+    .admin-header {
+      flex-direction: column;
+      gap: .5rem;
+      align-items: flex-start;
+    }
+    .save-bar {
+      flex-direction: column;
+    }
+    .save-bar button {
+      width: 100%;
+    }
+    .login-box {
+      width: 90%;
+      margin: 0 auto;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ LOGIN SCREEN ════════ -->
+<div id="loginScreen" class="screen login-screen active">
+  <div class="login-box">
+    <h2>Artist Admin</h2>
+    <p>Connect to your GitHub repo to manage artwork prices and status.</p>
+
+    <label>Repository Owner</label>
+    <input type="text" id="repoOwner" placeholder="e.g. MartinElliottArt" autocomplete="off">
+
+    <label>Repository Name</label>
+    <input type="text" id="repoName" placeholder="e.g. martinelliott-art" autocomplete="off">
+
+    <label>Personal Access Token</label>
+    <input type="password" id="tokenInput" placeholder="ghp_..." autocomplete="off">
+
+    <label>Admin Password</label>
+    <input type="password" id="passwordInput" placeholder="Choose a password for this page" autocomplete="off">
+
+    <button id="connectBtn" onclick="connect()">Connect &amp; Load</button>
+    <div class="login-error" id="loginError"></div>
+
+    <div class="login-hint">
+      Token needs <b>repo</b> scope. It is stored in your browser only.<br>
+      <a href="https://github.com/settings/tokens" target="_blank">Generate token →</a>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ ADMIN DASHBOARD ════════ -->
+<div id="adminScreen" class="screen admin-screen">
+  <div class="admin-header">
+    <h1 id="adminTitle">Artwork Management</h1>
+    <div class="header-actions">
+      <span class="status-badge" id="statusBadge">Ready</span>
+      <button class="btn-logout" onclick="logout()">Disconnect</button>
+    </div>
+  </div>
+
+  <div class="section-tabs" id="sectionTabs">
+    <button class="section-tab active" data-section="galleryWorks" onclick="switchSection(this)">Originals (<span id="galleryCount">0</span>)</button>
+    <button class="section-tab" data-section="printItems" onclick="switchSection(this)">Prints (<span id="printCount">0</span>)</button>
+    <button class="section-tab" data-section="sketchbookWorks" onclick="switchSection(this)">Sketchbook (<span id="sketchCount">0</span>)</button>
+  </div>
+
+  <div class="admin-content">
+    <div class="artwork-grid" id="artworkGrid">
+      <!-- Cards rendered by JS -->
+    </div>
+  </div>
+
+  <div class="save-bar">
+    <button class="btn-cancel" onclick="cancelChanges()">Cancel</button>
+    <button class="btn-save" id="saveBtn" onclick="saveChanges()">Save Changes</button>
+  </div>
+</div>
+
+<script>
+// ── State ──
+let GITHUB_OWNER = '';
+let GITHUB_REPO = '';
+let GITHUB_TOKEN = '';
+let artworks = {};       // { galleryWorks: [...], printItems: [...], sketchbookWorks: [...] }
+let originalContent = ''; // raw JS file for diff
+let currentSection = 'galleryWorks';
+let adminPassword = '';
+
+// ── Connection ──
+async function connect() {
+  const owner = document.getElementById('repoOwner').value.trim();
+  const repo = document.getElementById('repoName').value.trim();
+  const token = document.getElementById('tokenInput').value.trim();
+  const pw = document.getElementById('passwordInput').value.trim();
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('connectBtn');
+
+  errEl.style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = 'Connecting...';
+
+  try {
+    if (!owner || !repo || !token || !pw) {
+      throw new Error('Please fill in all fields.');
+    }
+
+    GITHUB_OWNER = owner;
+    GITHUB_REPO = repo;
+    GITHUB_TOKEN = token;
+    adminPassword = pw;
+
+    // Verify token and fetch artwork-data.js
+    const resp = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/contents/assets/js/artwork-data.js`,
+      { headers: { 'Authorization': `Bearer ${token}` } }
+    );
+
+    if (!resp.ok) {
+      const errText = await resp.text();
+      throw new Error(`GitHub API error ${resp.status}: ${errText.substring(0, 200)}`);
+    }
+
+    const data = await resp.json();
+    const content = decodeBase64(data.content);
+    originalContent = content;
+
+    // Parse the JS file to extract arrays
+    parseArtworkData(content);
+
+    // Switch to admin screen
+    document.getElementById('loginScreen').classList.remove('active');
+    document.getElementById('adminScreen').classList.add('active');
+
+    // Render current section
+    renderSection();
+
+  } catch (e) {
+    errEl.textContent = e.message;
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Connect & Load';
+  }
+}
+
+function logout() {
+  document.getElementById('adminScreen').classList.remove('active');
+  document.getElementById('loginScreen').classList.add('active');
+  document.getElementById('tokenInput').value = '';
+  document.getElementById('loginError').style.display = 'none';
+}
+
+// ── Parsing artwork-data.js ──
+function parseArtworkData(content) {
+  artworks = {};
+  // Extract each array: galleryWorks = [ ... ], printItems = [ ... ], sketchbookWorks = [ ... ]
+  const sectionNames = ['galleryWorks', 'printItems', 'sketchbookWorks'];
+  for (const name of sectionNames) {
+    // Match the array: var name = [ ... ];
+    const regex = new RegExp(`var\\s+${name}\\s*=\\s*(\\[\\s*.*?\\s*\\])\\s*;`, 's');
+    const match = content.match(regex);
+    if (match) {
+      try {
+        // Safe: we parsed this from our own repo
+        artworks[name] = eval('(' + match[1] + ')');
+      } catch (e) {
+        console.error(`Failed to parse ${name}:`, e);
+        artworks[name] = [];
+      }
+    } else {
+      artworks[name] = [];
+    }
+  }
+}
+
+function decodeBase64(str) {
+  return decodeURIComponent(escape(atob(str)));
+}
+
+// ── Section switching ──
+function switchSection(tab) {
+  document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  currentSection = tab.dataset.section;
+  renderSection();
+}
+
+// ── Render section ──
+function renderSection() {
+  const grid = document.getElementById('artworkGrid');
+  grid.innerHTML = '';
+
+  const items = artworks[currentSection] || [];
+  document.getElementById('galleryCount').textContent = artworks.galleryWorks.length;
+  document.getElementById('printCount').textContent = artworks.printItems.length;
+  document.getElementById('sketchCount').textContent = artworks.sketchbookWorks.length;
+
+  if (items.length === 0) {
+    grid.innerHTML = '<p style="color:var(--muted);padding:2rem;text-align:center;">No artwork in this section.</p>';
+    return;
+  }
+
+  items.forEach((item, idx) => {
+    const card = document.createElement('div');
+    card.className = 'artwork-card' + (isSold(item) ? ' sold' : '');
+    card.dataset.index = idx;
+
+    const title = item.t || '';
+    const medium = item.m || '';
+    const price = item.price || '';
+    const isNF = !price.startsWith('£') && !price.startsWith('SOLD');
+    const sold = isSold(item);
+
+    card.innerHTML = `
+      <img class="artwork-thumb" src="${item.s || ''}" alt="${title}"
+           onerror="this.style.background='var(--bg3)';this.style.minHeight='100px';">
+      <div class="artwork-info">
+        <div class="artwork-title">${escapeHtml(title)}</div>
+        <div class="artwork-medium">${escapeHtml(medium)}${item.dim ? ' · ' + escapeHtml(item.dim) : ''}</div>
+        <div class="artwork-controls">
+          <div class="price-field">
+            <label>Price</label>
+            <input type="text" value="${escapeAttr(price)}" data-section="${currentSection}" data-idx="${idx}">
+            <span class="nf-label ${isNF ? 'show' : ''}">Original not for sale</span>
+          </div>
+          <button class="nf-toggle ${isNF ? 'active' : ''}" data-section="${currentSection}" data-idx="${idx}" onclick="toggleNF(this)">NF</button>
+          <button class="sold-toggle ${sold ? 'active' : ''}" data-section="${currentSection}" data-idx="${idx}" onclick="toggleSold(this)">${sold ? 'Sold' : 'Not Sold'}</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function isSold(item) {
+  return (item.price || '').toUpperCase().includes('SOLD');
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escapeAttr(str) {
+  return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Toggles ──
+function toggleNF(btn) {
+  btn.classList.toggle('active');
+  const card = btn.closest('.artwork-card');
+  const input = card.querySelector('.price-field input');
+  const label = card.querySelector('.nf-label');
+  if (btn.classList.contains('active')) {
+    input.style.display = 'none';
+    label.classList.add('show');
+  } else {
+    input.style.display = '';
+    label.classList.remove('show');
+  }
+}
+
+function toggleSold(btn) {
+  btn.classList.toggle('active');
+  const card = btn.closest('.artwork-card');
+  const input = card.querySelector('.price-field input');
+  const isSoldNow = btn.classList.contains('active');
+  btn.textContent = isSoldNow ? 'Sold' : 'Not Sold';
+  card.classList.toggle('sold', isSoldNow);
+
+  // Update price input to include/remove SOLD
+  let price = input.value;
+  if (isSoldNow && !price.toUpperCase().includes('SOLD')) {
+    input.value = price + ' SOLD';
+  } else if (!isSoldNow && price.toUpperCase().includes('SOLD')) {
+    input.value = price.replace(/\s*SOLD/i, '').replace(/\s+$/, '');
+  }
+}
+
+// ── Save ──
+async function saveChanges() {
+  const badge = document.getElementById('statusBadge');
+  const saveBtn = document.getElementById('saveBtn');
+  badge.textContent = 'Saving...';
+  badge.className = 'status-badge saving';
+  saveBtn.disabled = true;
+
+  // Collect all changes from all sections
+  const allSections = ['galleryWorks', 'printItems', 'sketchbookWorks'];
+  const updates = {};
+
+  for (const section of allSections) {
+    const items = artworks[section] || [];
+    const inputs = document.querySelectorAll(`input[data-section="${section}"]`);
+    const newItems = items.map((item, idx) => {
+      const input = document.querySelector(`input[data-section="${section}"][data-idx="${idx}"]`);
+      if (input) {
+        return { ...item, price: input.value };
+      }
+      return item;
+    });
+    updates[section] = newItems;
+  }
+
+  // Rebuild the JS file
+  try {
+    let newContent = rebuildJS(updates);
+
+    // Get current SHA from GitHub
+    const getResp = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/assets/js/artwork-data.js`,
+      { headers: { 'Authorization': `Bearer ${GITHUB_TOKEN}` } }
+    );
+
+    if (!getResp.ok) {
+      throw new Error(`Failed to fetch current file: ${getResp.status}`);
+    }
+
+    const getData = await getResp.json();
+    const sha = getData.sha;
+
+    // Push update
+    const putResp = await fetch(
+      `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/assets/js/artwork-data.js`,
+      {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${GITHUB_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: 'Update artwork prices and status',
+          content: btoa(unescape(encodeURIComponent(newContent))),
+          sha: sha
+        })
+      }
+    );
+
+    if (!putResp.ok) {
+      const errText = await putResp.text();
+      throw new Error(`Failed to save: ${errText.substring(0, 300)}`);
+    }
+
+    // Success
+    originalContent = newContent;
+    badge.textContent = 'Saved ✓';
+    badge.className = 'status-badge saved';
+    setTimeout(() => {
+      badge.textContent = 'Ready';
+      badge.className = 'status-badge';
+    }, 3000);
+
+  } catch (e) {
+    badge.textContent = 'Error';
+    badge.className = 'status-badge error';
+    alert('Save failed: ' + e.message);
+    setTimeout(() => {
+      badge.textContent = 'Ready';
+      badge.className = 'status-badge';
+    }, 3000);
+  } finally {
+    saveBtn.disabled = false;
+  }
+}
+
+function rebuildJS(updates) {
+  // Start from original content, replace each array
+  let content = originalContent;
+
+  for (const [name, items] of Object.entries(updates)) {
+    const regex = new RegExp(`(var\\s+${name}\\s*=\\s*)\\[\\s*.*?\\s*\\](\\s*;)`);
+    const itemsStr = formatArray(name, items);
+    content = content.replace(regex, `$1${itemsStr}$2`);
+  }
+
+  return content;
+}
+
+function formatArray(name, items) {
+  let result = '[\n';
+  items.forEach((item, idx) => {
+    result += '  { ';
+    const keys = Object.keys(item);
+    keys.forEach((key, ki) => {
+      const val = item[key];
+      if (typeof val === 'string') {
+        result += `${key}:"${val.replace(/"/g, '\\"')}"`;
+      } else if (typeof val === 'number') {
+        result += `${key}:${val}`;
+      } else if (typeof val === 'boolean') {
+        result += `${key}:${val}`;
+      } else if (val === null || val === undefined) {
+        result += `${key}:null`;
+      } else {
+        result += `${key}:${val}`;
+      }
+      if (ki < keys.length - 1) result += ', ';
+    });
+    result += ' }';
+    if (idx < items.length - 1) result += ',';
+    result += '\n';
+  });
+  result += ']';
+  return result;
+}
+
+function cancelChanges() {
+  if (confirm('Discard all changes and reload from GitHub?')) {
+    location.reload();
+  }
+}
+
+// ── Enter key on password ──
+document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') connect();
+});
+
+// ── Enter key on token ──
+document.getElementById('tokenInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') connect();
+});
+</script>
+
+</body>
+</html>
