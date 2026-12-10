@@ -534,25 +534,21 @@ function logout() {
 // ── Parsing artwork-data.js ──
 function parseArtworkData(content) {
   artworks = {};
-  // Extract each array: galleryWorks = [ ... ], printItems = [ ... ], sketchbookWorks = [ ... ]
   const sectionNames = ['galleryWorks', 'printItems', 'sketchbookWorks'];
+  // Evaluate the array literal with PATH in scope. This handles the file's
+  // unquoted keys (t:, m:) AND its string concatenation (PATH.gallery+"file.JPG"),
+  // neither of which JSON.parse can process.
+  const PATH = { prints: 'assets/prints/', gallery: 'assets/gallery/' };
   for (const name of sectionNames) {
-    // Match the array: var name = [ ... ];
-    const regex = new RegExp(`var\\s+${name}\\s*=\\s*(\\[\\s*.*?\\s*\\])\\s*;`, 's');
+    const regex = new RegExp('var\\s+' + name + '\\s*=\\s*(\\[[\\s\\S]*?\\])\\s*;');
     const match = content.match(regex);
     if (match) {
       try {
-        let jsonStr = match[1];
-        // Replace PATH.gallery with actual path string
-        jsonStr = jsonStr.replace(/PATH\.gallery/g, '"assets/gallery/"');
-        jsonStr = jsonStr.replace(/PATH\.prints/g, '"assets/prints/"');
-        // Quote unquoted keys: word followed by colon at start of key
-        jsonStr = jsonStr.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
-        // Safe: we parsed this from our own repo
-        artworks[name] = JSON.parse(jsonStr);
+        const fn = new Function('PATH', 'return (' + match[1] + ');');
+        const arr = fn(PATH);
+        artworks[name] = Array.isArray(arr) ? arr : [];
       } catch (e) {
-        console.error(`Failed to parse ${name}:`, e);
-        console.error('Content snippet:', match ? match[0].substring(0, 200) : 'no match');
+        console.error('Failed to parse ' + name + ':', e);
         artworks[name] = [];
       }
     } else {
@@ -751,15 +747,13 @@ async function saveChanges() {
 }
 
 function rebuildJS(updates) {
-  // Start from original content, replace each array
+  // Start from original content, replace each array.
   let content = originalContent;
-
   for (const [name, items] of Object.entries(updates)) {
-    const regex = new RegExp(`(var\\s+${name}\\s*=\\s*)\\[\\s*.*?\\s*\\](\\s*;)`);
+    const regex = new RegExp('(var\\s+' + name + '\\s*=\\s*)(\\[[\\s\\S]*?\\])(\\s*;)');
     const itemsStr = formatArray(name, items);
-    content = content.replace(regex, `$1${itemsStr}$2`);
+    content = content.replace(regex, (m, p1, _arr, p3) => p1 + itemsStr + p3);
   }
-
   return content;
 }
 
