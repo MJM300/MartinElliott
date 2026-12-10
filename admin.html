@@ -542,10 +542,17 @@ function parseArtworkData(content) {
     const match = content.match(regex);
     if (match) {
       try {
+        let jsonStr = match[1];
+        // Replace PATH.gallery with actual path string
+        jsonStr = jsonStr.replace(/PATH\.gallery/g, '"assets/gallery/"');
+        jsonStr = jsonStr.replace(/PATH\.prints/g, '"assets/prints/"');
+        // Quote unquoted keys: word followed by colon at start of key
+        jsonStr = jsonStr.replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":');
         // Safe: we parsed this from our own repo
-        artworks[name] = eval('(' + match[1] + ')');
+        artworks[name] = JSON.parse(jsonStr);
       } catch (e) {
         console.error(`Failed to parse ${name}:`, e);
+        console.error('Content snippet:', match ? match[0].substring(0, 200) : 'no match');
         artworks[name] = [];
       }
     } else {
