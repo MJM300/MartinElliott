@@ -247,6 +247,11 @@
     color: var(--muted);
     margin-bottom: .65rem;
   }
+  .artwork-views {
+    font-size: .72rem;
+    color: var(--accent);
+    margin: -.25rem 0 .55rem;
+  }
   .artwork-controls {
     display: flex;
     gap: .55rem;
@@ -419,6 +424,9 @@
     <label>Admin Password</label>
     <input type="password" id="passwordInput" placeholder="Choose a password for this page" autocomplete="off">
 
+    <label>GoatCounter API token <span style="color:#666;font-weight:400">(optional — shows view counts)</span></label>
+    <input type="password" id="gcToken" placeholder="Paste GoatCounter API token" autocomplete="off">
+
     <button id="connectBtn" onclick="connect()">Connect &amp; Load</button>
     <div class="login-error" id="loginError"></div>
 
@@ -466,6 +474,9 @@ let artworks = {};       // { galleryWorks: [...], printItems: [...], sketchbook
 let originalContent = ''; // raw JS file for diff
 let currentSection = 'galleryWorks';
 let adminPassword = '';
+let GC_SITE = 'martinelliott';   // GoatCounter subdomain
+let GC_TOKEN = '';               // optional API token -> enables view counts
+let viewMap = {};                // slug -> view count
 
 // ── Connection ──
 async function connect() {
@@ -489,6 +500,7 @@ async function connect() {
     GITHUB_REPO = repo;
     GITHUB_TOKEN = token;
     adminPassword = pw;
+    GC_TOKEN = (document.getElementById('gcToken').value || '').trim();
 
     // Verify token and fetch artwork-data.js
     const resp = await fetch(
@@ -512,7 +524,8 @@ async function connect() {
     document.getElementById('loginScreen').classList.remove('active');
     document.getElementById('adminScreen').classList.add('active');
 
-    // Render current section
+    // Load view counts (optional) then render
+    if (GC_TOKEN) { await loadViews(); }
     renderSection();
 
   } catch (e) {
@@ -561,6 +574,37 @@ function decodeBase64(str) {
   return decodeURIComponent(escape(atob(str)));
 }
 
+// ── View counts (GoatCounter) ──
+function slugOf(item){
+  var n = (item && item.s) ? item.s.split('/').pop() : '';
+  return String(n || (item && item.t) || '').replace(/\.[^.]+$/, '').toLowerCase().trim();
+}
+function viewLine(item){
+  var v = viewMap[slugOf(item)];
+  if (v == null) return '';
+  return '<div class="artwork-views">\u{1F441} ' + v + (v === 1 ? ' view' : ' views') + '</div>';
+}
+async function loadViews(){
+  viewMap = {};
+  if (!GC_TOKEN) return;
+  try {
+    const resp = await fetch('https://' + GC_SITE + '.goatcounter.com/api/v0/stats/hits?limit=100000', {
+      headers: { 'Authorization': 'Bearer ' + GC_TOKEN, 'Content-Type': 'application/json' }
+    });
+    if (!resp.ok) { console.warn('GoatCounter API', resp.status); return; }
+    const data = await resp.json();
+    (data.hits || []).forEach(function(h){
+      var path = h.path || '';
+      if (path.indexOf('/view/') !== 0) return;
+      var slug = path.slice(6);
+      try { slug = decodeURIComponent(slug); } catch(e){}
+      slug = slug.toLowerCase().trim();
+      var n = (h.count != null) ? h.count : (h.pageviews != null ? h.pageviews : 0);
+      viewMap[slug] = n;
+    });
+  } catch(e) { console.warn('view counts failed', e); }
+}
+
 // ── Section switching ──
 function switchSection(tab) {
   document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
@@ -601,6 +645,7 @@ function renderSection() {
       <div class="artwork-info">
         <div class="artwork-title">${escapeHtml(title)}</div>
         <div class="artwork-medium">${escapeHtml(medium)}${item.dim ? ' · ' + escapeHtml(item.dim) : ''}</div>
+        ${viewLine(item)}
         <div class="artwork-controls">
           <div class="price-field">
             <label>Price</label>
