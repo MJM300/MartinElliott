@@ -442,6 +442,7 @@
   <div class="admin-header">
     <h1 id="adminTitle">Artwork Management</h1>
     <div class="header-actions">
+      <span class="status-badge" id="viewStatus" title="GoatCounter view counts status">Views: &mdash;</span>
       <span class="status-badge" id="statusBadge">Ready</span>
       <button class="btn-logout" onclick="logout()">Disconnect</button>
     </div>
@@ -525,7 +526,7 @@ async function connect() {
     document.getElementById('adminScreen').classList.add('active');
 
     // Load view counts (optional) then render
-    if (GC_TOKEN) { await loadViews(); }
+    await loadViews();
     renderSection();
 
   } catch (e) {
@@ -584,14 +585,16 @@ function viewLine(item){
   if (v == null) return '';
   return '<div class="artwork-views">\u{1F441} ' + v + (v === 1 ? ' view' : ' views') + '</div>';
 }
+function setViewStatus(t){ var el = document.getElementById('viewStatus'); if (el) el.textContent = t; }
 async function loadViews(){
   viewMap = {};
-  if (!GC_TOKEN) return;
+  if (!GC_TOKEN) { setViewStatus('Views: no token'); return; }
+  setViewStatus('Views: loading\u2026');
   try {
     const resp = await fetch('https://' + GC_SITE + '.goatcounter.com/api/v0/stats/hits?limit=100000', {
       headers: { 'Authorization': 'Bearer ' + GC_TOKEN, 'Content-Type': 'application/json' }
     });
-    if (!resp.ok) { console.warn('GoatCounter API', resp.status); return; }
+    if (!resp.ok) { setViewStatus('Views: token rejected (' + resp.status + ')'); console.warn('GoatCounter API', resp.status); return; }
     const data = await resp.json();
     (data.hits || []).forEach(function(h){
       var path = h.path || '';
@@ -602,7 +605,9 @@ async function loadViews(){
       var n = (h.count != null) ? h.count : (h.pageviews != null ? h.pageviews : 0);
       viewMap[slug] = n;
     });
-  } catch(e) { console.warn('view counts failed', e); }
+    var c = Object.keys(viewMap).length;
+    setViewStatus('Views: ' + (c ? (c + ' piece' + (c === 1 ? '' : 's')) : 'no /view data yet'));
+  } catch(e) { setViewStatus('Views: error'); console.warn('view counts failed', e); }
 }
 
 // ── Section switching ──
