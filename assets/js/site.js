@@ -155,17 +155,6 @@ function initPager(gridId, data){
 /* --- Full-screen lightbox with prev/next ------------------------- */
 var lbList = [], lbIndex = 0;
 
-/* --- Per-artwork view counting (GoatCounter) --------------------- */
-var _trackedViews = {};
-function trackView(o){
-  if(!window.goatcounter || typeof window.goatcounter.count !== "function") return;
-  var name = (o && o.s) ? o.s.split("/").pop() : "";
-  var slug = String(name || (o && o.t) || "unknown").replace(/\.[^.]+$/, "").toLowerCase().trim();
-  if(!slug || _trackedViews[slug]) return;      // count each artwork once per page visit
-  _trackedViews[slug] = true;
-  try { window.goatcounter.count({ path: "/view/" + slug, title: (o && o.t) || slug }); } catch(e){}
-}
-
 function openWork(o){
   var idx = lbList.indexOf(o);
   lbIndex = idx >= 0 ? idx : 0;
@@ -226,7 +215,6 @@ function renderLightbox(){
   var next = document.getElementById("lb-next");
   if(prev) prev.style.display = (total > 1) ? "" : "none";
   if(next) next.style.display = (total > 1) ? "" : "none";
-  trackView(o);
 }
 function closeLightbox(){
   document.getElementById("lightbox").classList.remove("open");
