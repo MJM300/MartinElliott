@@ -1,8 +1,10 @@
-/* ARTWORK DATA — from Reference/artwork-filenames.ods (6 new works added 3/12/2026). */
+/* ARTWORK DATA — from Reference/artwork-filenames.ods
+   (6 new works added 3/12/2026; +2 works 16/12/2026 — deswh1, deswh2 — placed first). */
 var PATH = { prints: "assets/prints/", gallery: "assets/gallery/" };
 
 /* ORIGINALS */
 var galleryWorks = [
+  { t:"Desert Wheatear, Mousehole, 30/11/2026", m:"watercolour sketch", dim:"21 x 14.5 cm", price:"£50.00", a4n:"100", a4p:"35", s:PATH.gallery+"deswh1.JPG" },
   { t:"Alpine Accentor, Ayre Point, Cornwall. 2/4/2025", m:"watercolour/gouache", dim:"28 x 32 cm", price:"£180.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A0372.JPG" },
   { t:"“Tancho no mure”. Red-crowned Cranes. Tsurui, Hokkaido, 23/2/2025", m:"acrylic on board", dim:"50.5 x 40.5 cm", price:"£450 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"059A0917 (2).JPG" },
   { t:"Short-billed Dowitcher Drift Reservoir, 14/9/2026", m:"pencil and watercolour", dim:"21 x 30 cm", price:"£130 SOLD", a4n:"100", a4p:"45", s:PATH.gallery+"059A2190.JPG" },
@@ -27,7 +29,6 @@ var galleryWorks = [
   { t:"Long-tailed and Pomarine Skuas, Saltcoats, May 2012", m:"oil on board", dim:"40.5 x 50.5 cm", price:"£300 SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"MartinElliott - 10 of 19.JPG" },
   { t:"Bonxie (Great Skua), Foula, above the Sneck, June 2012", m:"oil on board", dim:"40.5 x 50.5 cm", price:"SOLD", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"MartinElliott - 4 of 19.JPG" },
   { t:"Laughing Gull, Bedminster Bridge, Bristol, 7/7/1999", m:"gouache", dim:"25 x 29 cm", price:"£200.00", a4n:"100", a4p:"45", a3n:"20", a3p:"80", s:PATH.gallery+"laugh.JPG" },
-  { t:"Desert Wheatear, Mousehole, 30/11/2026", m:"watercolour sketch", dim:"21 x 14.5 cm", price:"£50.00", a4n:"100", a4p:"35", s:PATH.gallery+"deswh1.JPG" },
 ];
 
 /* PRINTS */
@@ -57,6 +58,7 @@ var printItems = [
 
 /* SKETCHBOOK */
 var sketchbookWorks = [
+  { t:"Desert Wheatear, Mousehole, field-sketch 30/11/2026", m:"watercolour sketch", dim:"21 x 14.5 cm", price:"£45.00", a4n:"100", a4p:"35", s:PATH.gallery+"deswh2.JPG" },
   { t:"Snowy Owl immature female, St Martin’s, Scilly.", m:"pencil field sketch", dim:"21 x 30 cm", price:"original not for sale", a4n:"100", a4p:"45", s:PATH.gallery+"059A0010.JPG" },
   { t:"Dolphin Gulls, Ushuaia, 10/1/2025", m:"mixed media field sketch", dim:"21 x 30 cm", price:"original not for sale", a4n:"100", a4p:"45", s:PATH.gallery+"059A0028.JPG" },
   { t:"Paradise Bay, 12/1/2025", m:"pencil/pastel sketch", dim:"30 x 21 cm", price:"original not for sale", a4n:"100", a4p:"45", s:PATH.gallery+"059A0033.JPG" },
@@ -76,7 +78,6 @@ var sketchbookWorks = [
   { t:"Great-winged and Atlantic Petrels, 20/1/2025", m:"pencil sketch", dim:"30 x 41 cm", price:"£50.00", p:"Prints only on request", s:PATH.gallery+"Great-winged and Atlantic petrels.JPG" },
   { t:"Ross’s Gull Plymouth, March 2020", m:"watercolour sketch", dim:"14.5 x 21 cm", price:"SOLD", p:"Prints only on request", s:PATH.gallery+"MartinElliott - 9 of 19.JPG" },
   { t:"Desert Wheatear male, Mousehole harbour, 1/12/2026", m:"watercolour sketch", dim:"14.5 x 21 cm", price:"£50.00", p:"Prints only on request", s:PATH.gallery+"desi1.JPG" },
-  { t:"Desert Wheatear, Mousehole, field-sketch 30/11/2026", m:"watercolour sketch", dim:"21 x 14.5 cm", price:"£45.00", a4n:"100", a4p:"35", s:PATH.gallery+"deswh2.JPG" },
 ];
 
 function artSVG(index){
