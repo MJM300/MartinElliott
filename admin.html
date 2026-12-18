@@ -75,6 +75,15 @@
   .login-box input::placeholder {
     color: #555;
   }
+  .token-row { display: flex; gap: .4rem; align-items: stretch; }
+  .token-row input { flex: 1 1 auto; min-width: 0; }
+  .token-row .btn-eye {
+    width: auto; flex: 0 0 auto; margin: 0; padding: .65rem .7rem;
+    background: transparent; color: var(--accent);
+    border: 1px solid var(--bg3); border-radius: 6px;
+    font-size: .72rem; font-weight: 600; letter-spacing: .02em; cursor: pointer;
+  }
+  .token-row .btn-eye:hover { border-color: var(--accent); opacity: 1; }
   .login-box button {
     width: 100%;
     padding: .7rem;
@@ -99,6 +108,7 @@
     font-size: .8rem;
     margin-top: .6rem;
     display: none;
+    white-space: pre-line;
   }
   .login-hint {
     font-size: .7rem;
@@ -156,6 +166,10 @@
   .status-badge.error {
     background: var(--danger);
     color: #fff;
+  }
+  .status-badge.dirty {
+    background: var(--accent);
+    color: #191713;
   }
   .btn-logout {
     padding: .35rem .7rem;
@@ -285,6 +299,27 @@
   .artwork-card.sold {
     opacity: .55;
   }
+  .card-tools {
+    display: flex; align-items: center; gap: .35rem;
+    padding: .3rem .45rem; border-bottom: 1px solid var(--bg3);
+  }
+  .drag-handle { cursor: grab; color: var(--muted); user-select: none; font-size: 1rem; line-height: 1; }
+  .drag-handle:active { cursor: grabbing; }
+  .order-badge {
+    font-size: .68rem; font-weight: 700; color: var(--accent);
+    border: 1px solid var(--bg3); border-radius: 4px; padding: .05rem .3rem;
+  }
+  .tools-spacer { flex: 1; }
+  .card-tools .move-btn {
+    width: auto; margin: 0; padding: .05rem .35rem; font-size: .68rem; line-height: 1.4;
+    background: transparent; color: var(--muted); border: 1px solid var(--bg3);
+    border-radius: 4px; cursor: pointer;
+  }
+  .card-tools .move-btn:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+  .card-tools .move-btn:disabled { opacity: .3; cursor: default; }
+  .artwork-card.dragging { opacity: .4; }
+  .artwork-card.drop-target { outline: 2px dashed var(--accent); outline-offset: -2px; }
+  .order-hint { font-size: .72rem; color: var(--muted); padding: .5rem 1.5rem 0; }
   .artwork-thumb {
     width: 100%;
     aspect-ratio: 1;
@@ -466,13 +501,16 @@
     <p>Connect to your GitHub repo to manage artwork prices and status.</p>
 
     <label>Repository Owner</label>
-    <input type="text" id="repoOwner" placeholder="e.g. MartinElliottArt" autocomplete="off">
+    <input type="text" id="repoOwner" value="MJM300" placeholder="MJM300" autocomplete="off" spellcheck="false">
 
     <label>Repository Name</label>
-    <input type="text" id="repoName" placeholder="e.g. martinelliott-art" autocomplete="off">
+    <input type="text" id="repoName" value="MartinElliott" placeholder="MartinElliott" autocomplete="off" spellcheck="false">
 
     <label>Personal Access Token</label>
-    <input type="password" id="tokenInput" placeholder="ghp_..." autocomplete="off">
+    <div class="token-row">
+      <input type="password" id="tokenInput" placeholder="ghp_... or github_pat_..." autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+      <button type="button" class="btn-eye" id="tokenEye" onclick="toggleToken()" aria-label="Show token">Show</button>
+    </div>
 
     <label>Admin Password</label>
     <input type="password" id="passwordInput" placeholder="Choose a password for this page" autocomplete="off">
@@ -480,7 +518,10 @@
     <div class="login-error" id="loginError"></div>
 
     <div class="login-hint">
-      Token needs <b>repo</b> scope. It is stored in your browser only.<br>
+      Fine-grained token: repository <b>MartinElliott</b>, permission <b>Contents: Read and write</b>.<br>
+      Classic token: tick <b>repo</b>. Nothing is saved — paste it each time.<br>
+      <b>Bad credentials</b> means the token is expired or was altered when copied — make a new one and
+      paste it straight from GitHub. The token is what actually secures this page.<br>
       <a href="https://github.com/settings/tokens" target="_blank">Generate token →</a>
     </div>
   </div>
@@ -502,6 +543,10 @@
     <button class="section-tab" data-section="sketchbookWorks" onclick="switchSection(this)">Sketchbook (<span id="sketchCount">0</span>)</button>
     <span class="spacer"></span>
     <button class="btn-add" onclick="openAdd()">+ Add artwork</button>
+  </div>
+
+  <div class="order-hint">
+    <b>#1</b> is the first piece in the gallery. Drag the ⠿ handle (or use ▲▼) to reorder, then press <b>Save Changes</b>.
   </div>
 
   <div class="admin-content">
@@ -568,10 +613,50 @@ let pendingImages = {};   // id -> { dataUrl, name }  (images waiting to be uplo
 let nextId = 1;
 
 // ── Connection ──
+let GITHUB_LOGIN = '';
+
+// Tokens copied from email/Word often carry invisible characters, quotes or a "Bearer " prefix.
+function cleanToken(raw) {
+  let t = (raw || '').replace(/[\u200B-\u200D\uFEFF\u00A0]/g, ' ').trim();
+  t = t.replace(/^(?:bearer|token)\s+/i, '').trim();
+  t = t.replace(/^["'`]+|["'`]+$/g, '').trim();
+  return t.replace(/\s+/g, '');
+}
+
+function tokenLooksReal(t) {
+  return /^(github_pat_[A-Za-z0-9_]+|gh[pousr]_[A-Za-z0-9]+)$/.test(t);
+}
+
+function toggleToken() {
+  const box = document.getElementById('tokenInput');
+  const btn = document.getElementById('tokenEye');
+  const showing = box.type === 'text';
+  box.type = showing ? 'password' : 'text';
+  btn.textContent = showing ? 'Show' : 'Hide';
+  btn.setAttribute('aria-label', showing ? 'Show token' : 'Hide token');
+}
+
+function badTokenMessage() {
+  return 'GitHub rejected the token: "Bad credentials".\n\n'
+    + 'The token itself is not valid — it has expired, been revoked, or was altered when it was copied '
+    + '(extra spaces, or pasted through Word/email, which can change characters).\n\n'
+    + 'Fix: create a new token at github.com/settings/tokens (Contents: Read and write for this repo) and '
+    + 'paste it straight from GitHub. Use the "Show" button to see exactly what is in the box.';
+}
+
+function gh(url, token) {
+  return fetch(url, {
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json'
+    }
+  });
+}
+
 async function connect() {
   const owner = document.getElementById('repoOwner').value.trim();
   const repo = document.getElementById('repoName').value.trim();
-  const token = document.getElementById('tokenInput').value.trim();
+  const token = cleanToken(document.getElementById('tokenInput').value);
   const pw = document.getElementById('passwordInput').value.trim();
   const errEl = document.getElementById('loginError');
   const btn = document.getElementById('connectBtn');
@@ -585,34 +670,70 @@ async function connect() {
       throw new Error('Please fill in all fields.');
     }
 
+    // Show what will actually be sent (trimmed), so stray characters are visible via "Show".
+    document.getElementById('tokenInput').value = token;
+
+    if (!tokenLooksReal(token)) {
+      throw new Error('That does not look like a GitHub token.\n\n'
+        + 'Tokens begin with ghp_ (classic) or github_pat_ (fine-grained). '
+        + 'A GitHub account password will not work here.');
+    }
+
+    // 1. Is the token valid, and whose is it?
+    let r;
+    try {
+      r = await gh('https://api.github.com/user', token);
+    } catch (netErr) {
+      throw new Error('Could not reach api.github.com — check this computer is online.');
+    }
+    if (r.status === 401) throw new Error(badTokenMessage());
+    if (!r.ok) throw new Error('GitHub API error ' + r.status + ' while checking the token.');
+    const who = await r.json();
+
+    // 2. Can this token see the repo at all?
+    r = await gh('https://api.github.com/repos/' + owner + '/' + repo, token);
+    if (r.status === 401) throw new Error(badTokenMessage());
+    if (r.status === 404) {
+      throw new Error('The token is valid (signed in as ' + who.login + '), but it cannot see '
+        + owner + '/' + repo + '.\n\n'
+        + 'That repo is private, so the token must belong to an account with access to it. '
+        + 'A fine-grained token created under a different account cannot reach it.');
+    }
+    if (r.status === 403) {
+      throw new Error('Signed in as ' + who.login + ', but GitHub refused access (403). '
+        + 'The token needs permission for this repository.');
+    }
+    if (!r.ok) throw new Error('GitHub API error ' + r.status + ' while checking the repository.');
+
     GITHUB_OWNER = owner;
     GITHUB_REPO = repo;
     GITHUB_TOKEN = token;
+    GITHUB_LOGIN = who.login;
     adminPassword = pw;
 
-    // Verify token and fetch artwork-data.js
-    const resp = await fetch(
-      `https://api.github.com/repos/${owner}/${repo}/contents/assets/js/artwork-data.js`,
-      { headers: { 'Authorization': `Bearer ${token}` } }
-    );
-
-    if (!resp.ok) {
-      const errText = await resp.text();
-      throw new Error(`GitHub API error ${resp.status}: ${errText.substring(0, 200)}`);
+    // 3. Read the artwork data.
+    r = await gh('https://api.github.com/repos/' + owner + '/' + repo + '/contents/assets/js/artwork-data.js', token);
+    if (r.status === 401) throw new Error(badTokenMessage());
+    if (r.status === 403) {
+      throw new Error('The token can read the repo but not this file. Give it Contents: Read and write.');
+    }
+    if (!r.ok) {
+      const errText = await r.text();
+      throw new Error('GitHub API error ' + r.status + ': ' + errText.slice(0, 160));
     }
 
-    const data = await resp.json();
+    const data = await r.json();
     const content = decodeBase64(data.content);
     originalContent = content;
 
-    // Parse the JS file to extract arrays
     parseArtworkData(content);
 
-    // Switch to admin screen
     document.getElementById('loginScreen').classList.remove('active');
     document.getElementById('adminScreen').classList.add('active');
 
-    // Render current section
+    const badge = document.getElementById('statusBadge');
+    if (badge) badge.textContent = 'Ready — ' + who.login;
+
     renderSection();
 
   } catch (e) {
@@ -663,6 +784,7 @@ function decodeBase64(str) {
 
 // ── Section switching ──
 function switchSection(tab) {
+  syncInputsToState();
   document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
   tab.classList.add('active');
   currentSection = tab.dataset.section;
@@ -696,6 +818,13 @@ function renderSection() {
     const sold = isSold(item);
 
     card.innerHTML = `
+      <div class="card-tools">
+        <span class="drag-handle" title="Drag to reorder" aria-hidden="true">⠿</span>
+        <span class="order-badge" title="Position in this gallery">#${idx + 1}</span>
+        <span class="tools-spacer"></span>
+        <button type="button" class="move-btn" onclick="moveCard(this,-1)" title="Move earlier" ${idx === 0 ? 'disabled' : ''}>&#9650;</button>
+        <button type="button" class="move-btn" onclick="moveCard(this,1)" title="Move later" ${idx === items.length - 1 ? 'disabled' : ''}>&#9660;</button>
+      </div>
       <img class="artwork-thumb" src="${item.s || ''}" alt="${title}"
            onerror="this.style.background='var(--bg3)';this.style.minHeight='100px';">
       <div class="artwork-info">
@@ -712,8 +841,80 @@ function renderSection() {
         </div>
       </div>
     `;
+    bindCardDrag(card, idx);
     grid.appendChild(card);
   });
+}
+
+// ── Reordering ──
+let dragIndex = null;
+
+function bindCardDrag(card, idx) {
+  const handle = card.querySelector('.drag-handle');
+  if (handle) handle.addEventListener('mousedown', function () { card.setAttribute('draggable', 'true'); });
+  card.addEventListener('mouseup', function () { card.removeAttribute('draggable'); });
+  card.addEventListener('dragstart', function (e) {
+    dragIndex = idx;
+    e.dataTransfer.effectAllowed = 'move';
+    try { e.dataTransfer.setData('text/plain', String(idx)); } catch (_) {}
+    card.classList.add('dragging');
+  });
+  card.addEventListener('dragend', function () {
+    card.removeAttribute('draggable');
+    card.classList.remove('dragging');
+    dragIndex = null;
+    clearDropTargets();
+  });
+  card.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    card.classList.add('drop-target');
+  });
+  card.addEventListener('dragleave', function () { card.classList.remove('drop-target'); });
+  card.addEventListener('drop', function (e) {
+    e.preventDefault();
+    card.classList.remove('drop-target');
+    if (dragIndex !== null) moveItem(currentSection, dragIndex, idx);
+  });
+}
+
+function clearDropTargets() {
+  document.querySelectorAll('.artwork-card.drop-target').forEach(function (c) {
+    c.classList.remove('drop-target');
+  });
+}
+
+// Price edits live in the DOM until Save; pull them into state before any re-render.
+function syncInputsToState() {
+  const items = artworks[currentSection] || [];
+  document.querySelectorAll('#artworkGrid input[data-section]').forEach(function (input) {
+    const idx = parseInt(input.dataset.idx, 10);
+    if (!isNaN(idx) && items[idx]) items[idx].price = input.value.trim();
+  });
+}
+
+function moveCard(btn, dir) {
+  const card = btn.closest('.artwork-card');
+  const from = parseInt(card.dataset.index, 10);
+  moveItem(currentSection, from, from + dir);
+}
+
+function moveItem(section, from, to) {
+  const items = artworks[section] || [];
+  if (from === to || from < 0 || to < 0 || from >= items.length || to >= items.length) return;
+  syncInputsToState();
+  const moved = items.splice(from, 1)[0];
+  items.splice(to, 0, moved);
+  dragIndex = null;
+  renderSection();
+  markOrderDirty();
+}
+
+function markOrderDirty() {
+  const badge = document.getElementById('statusBadge');
+  if (!badge) return;
+  badge.textContent = 'Order changed — press Save Changes';
+  badge.className = 'status-badge dirty';
 }
 
 function isSold(item) {
@@ -937,7 +1138,7 @@ async function saveChanges() {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          message: 'Update artwork prices and status',
+          message: 'Update artwork data: prices, status and gallery order',
           content: btoa(unescape(encodeURIComponent(newContent))),
           sha: sha
         })
